@@ -199,6 +199,18 @@ html { background: var(--wallpaper); }
   line-height: 1.4;
 }
 
+/* The legal links: always there, never in the way. */
+.legal-links {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+  padding: 7px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+}
+.legal-links a { color: var(--dim); text-underline-offset: 3px; }
+
 /* ── Window states ── */
 
 /* Minimized: collapse terminal body, leave title bar */
@@ -547,6 +559,8 @@ html { background: var(--wallpaper); }
   }
   .mc-btn:active  { background: var(--line); }
   .mc-primary     { background: var(--tint-green); border-color: var(--tint-green-line); color: var(--green); }
+  .mc-inner .legal-links { justify-content: center; margin-top: 28px; padding: 8px 0 0; font-size: 13px; }
+  .mc-inner .legal-links a { padding: 10px 6px; }
   .mc-titlebar .lang-switch { padding: 8px 12px; font-size: 12px; }
 
   /* A project row: denser and quieter than the CV and links buttons, because

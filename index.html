@@ -56,6 +56,14 @@
         <input id="sudo-input" type="password" autocomplete="off" />
       </div>
     </div>
+
+    <!-- German law wants these reachable at all times, so they are part of the
+         window rather than something a visitor has to type for. Labels follow
+         the language: see showLegalLinks(). -->
+    <footer class="legal-links" id="window-legal">
+      <a data-legal="imprint" href="/impressum.html">Impressum</a>
+      <a data-legal="privacy" href="/datenschutz.html">Datenschutz</a>
+    </footer>
   </div>
 
   <!-- Mobile recruiter card (shown only on touch devices ≤900px, incl. landscape phones; desktop never sees it) -->
@@ -86,6 +94,11 @@
       <a class="mc-btn" id="mc-linkedin" target="_blank" rel="noopener">→ LinkedIn</a>
       <a class="mc-btn" id="mc-github" target="_blank" rel="noopener">→ GitHub</a>
       <a class="mc-btn" id="mc-email">→ Email</a>
+
+      <footer class="legal-links">
+        <a data-legal="imprint" href="/impressum.html">Impressum</a>
+        <a data-legal="privacy" href="/datenschutz.html">Datenschutz</a>
+      </footer>
 
     </div>
   </main>

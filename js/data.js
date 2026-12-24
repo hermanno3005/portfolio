@@ -133,6 +133,7 @@ Before that: vehicle integration at Bertrandt, and Python tooling for CAN bus an
         sudoDenied: 'sudo: command not found or permission denied',
         role:       'Role',
       },
+      legal: { imprint: 'Legal notice', privacy: 'Privacy' },
     },
 
     de: {
@@ -250,6 +251,7 @@ Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fa
         sudoDenied: 'sudo: Befehl nicht gefunden oder Zugriff verweigert',
         role:       'Rolle',
       },
+      legal: { imprint: 'Impressum', privacy: 'Datenschutz' },
     },
   },
 

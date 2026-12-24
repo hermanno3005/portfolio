@@ -375,11 +375,23 @@ reg('lang', ({ args, printRaw, escHtml }) => {
 });
 
 /* Everything that has to follow the language besides the terminal's own output:
-   the phone card, and the two switches, which name the language they lead to. */
+   the phone card, the two switches, which name the language they lead to, and the
+   legal links. */
 function switchLang(lang) {
   DATA.setLang(lang);
   initMobileCard();
   showLangSwitch();
+  showLegalLinks();
+}
+
+/* The Impressum is one page for both languages; the privacy policy has an
+   English half to land on. */
+function showLegalLinks() {
+  const labels = DATA.locales[DATA.lang].legal;
+  document.querySelectorAll('[data-legal]').forEach(a => { a.textContent = labels[a.dataset.legal]; });
+  document.querySelectorAll('[data-legal="privacy"]').forEach(a => {
+    a.href = DATA.lang === 'de' ? '/datenschutz.html' : '/datenschutz.html#en';
+  });
 }
 
 function showLangSwitch() {
@@ -606,6 +618,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   wireOutputClicks();
   showLangSwitch();
+  showLegalLinks();
   document.getElementById('lang-switch').addEventListener('click', (e) => Term.run(`lang ${e.currentTarget.lang}`));
   document.getElementById('mc-lang').addEventListener('click', (e) => switchLang(e.currentTarget.lang));
 
