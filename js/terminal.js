@@ -164,7 +164,7 @@ const Term = (() => {
         }
       }
     } else {
-      printRaw(`<span class="red">command not found: ${escHtml(cmd)}</span> — type <span class="cyan">help</span> for a list of commands`);
+      printRaw(`<span class="red">${msg('notFound', escHtml(cmd))}</span> — ${msg('notFoundTip').replace('{help}', cmdButton('help', 'help'))}`);
     }
 
     refreshPrompt();
@@ -338,6 +338,7 @@ const Term = (() => {
     const state = { ctl, interrupted: false };
     running = state;
     termEl.classList.add('term-busy');
+    outputEl.setAttribute('aria-busy', 'true');   /* a screen reader waits for the last frame */
 
     const frameEl = document.createElement('div');
     frameEl.className = 'output-line demo-frame';
@@ -412,6 +413,7 @@ const Term = (() => {
       visibility.release();
       running = null;
       termEl.classList.remove('term-busy');
+      outputEl.removeAttribute('aria-busy');
       /* Keystrokes during a demo are discarded, not buffered: a prompt that
          comes back pre-filled reads as a glitch to anyone not in on the joke. */
       cmdInput.value = '';
@@ -470,7 +472,8 @@ const Term = (() => {
       return;
     }
 
-    if (e.key === 'Tab') {
+    /* Shift+Tab is the way out of the input, up to the links above it. */
+    if (e.key === 'Tab' && !e.shiftKey) {
       e.preventDefault();
       const completed = tabComplete(cmdInput.value);
       cmdInput.value = completed;
@@ -535,57 +538,22 @@ const Term = (() => {
   /* ── Boot sequence ── */
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  async function typewriter(el, text, delay = 28) {
-    if (REDUCED_MOTION) { el.textContent += text; return; }
-    for (const ch of text) {
-      el.textContent += ch;
-      await new Promise(r => setTimeout(r, delay));
-    }
-  }
+  /* Nothing here waits: the prompt is live from the first frame. */
+  function boot() {
+    printRaw(`Last login: ${new Date().toDateString()} on ttys001`, 'dim');
+    printRaw('');
+    printIntro({ greet: true });
+    printRaw('');
 
-  async function boot() {
-    inputLineEl.classList.add('hidden');
-
-    const now = new Date();
-    const dateStr = now.toDateString() + ' ' + now.toTimeString().slice(0, 8);
-    const bootLines = [
-      `Last login: ${dateStr} on ttys001`,
-      '',
-    ];
-
-    for (const line of bootLines) {
-      const div = document.createElement('div');
-      div.className = 'output-line dim';
-      outputEl.appendChild(div);
-      await typewriter(div, line, 18);
-    }
-
-    const banner = document.createElement('div');
-    banner.className = 'output-line green bold';
-    outputEl.appendChild(banner);
-    await typewriter(banner, DATA.locales[DATA.lang].welcome, 22);
-
-    await new Promise(r => setTimeout(r, 120));
-
-    const hint = document.createElement('div');
-    hint.className = 'output-line dim';
-    outputEl.appendChild(hint);
-    await typewriter(hint, DATA.locales[DATA.lang].helpHint, 18);
-
-    const blank = document.createElement('div');
-    blank.className = 'output-line';
-    outputEl.appendChild(blank);
-
-    inputLineEl.classList.remove('hidden');
     refreshPrompt();
     updateMirror();
     cmdInput.focus();
-    scrollBottom();
+    termEl.scrollTop = 0;   /* on a short screen, show who this is before the prompt */
   }
 
   /* ── Init ── */
   /* The keyboard half, separate from `boot()` so a test can have key handling
-     without also starting the typewriter animation. */
+     without also printing the first screen. */
   function wireInput() {
     cmdInput.addEventListener('keydown', onKeydown);
     cmdInput.addEventListener('input', onInput);

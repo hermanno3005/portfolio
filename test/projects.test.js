@@ -19,15 +19,15 @@ function indexOf(lines, needle) {
 }
 
 describe('projects', () => {
-  it('prints PaceLab first, then portfolio', () => {
+  it('prints PaceLab first, then Chalk', () => {
     term.run('projects');
     const lines = term.lines();
 
     const pacelab = indexOf(lines, 'PaceLab');
-    const portfolio = indexOf(lines, 'portfolio');
+    const chalk = indexOf(lines, 'Chalk');
 
     expect(pacelab).toBeGreaterThan(-1);
-    expect(portfolio).toBeGreaterThan(pacelab);
+    expect(chalk).toBeGreaterThan(pacelab);
   });
 
   it("prints PaceLab's description, stack and URL", () => {
@@ -44,7 +44,7 @@ describe('projects', () => {
     term.run('projects');
 
     expect(term.text()).toContain('Python-Pipeline, die Wetter und Topografie aus meinen Laufdaten');
-    expect(term.text()).toContain('Diese terminal-basierte Portfolio-Website');
+    expect(term.text()).toContain('iOS-App fürs Krafttraining');
     expect(term.text()).not.toContain('Python pipeline that strips weather');
 
     term.run('clear');
@@ -52,7 +52,7 @@ describe('projects', () => {
     term.run('projects');
 
     expect(term.text()).toContain('Python pipeline that strips weather');
-    expect(term.text()).toContain('This terminal-style portfolio website');
+    expect(term.text()).toContain('iOS strength tracker');
     expect(term.text()).not.toContain('Python-Pipeline, die Wetter');
   });
 
@@ -64,10 +64,19 @@ describe('projects', () => {
     /* Each description sits directly under its project's name — that is what
        breaks first if the projects and projectDescriptions arrays drift apart. */
     const pacelab = indexOf(lines, 'PaceLab');
-    const portfolio = indexOf(lines, 'portfolio');
+    const chalk = indexOf(lines, 'Chalk');
 
     expect(lines[pacelab + 1]).toContain('Python-Pipeline');
-    expect(lines[portfolio + 1]).toContain('Portfolio-Website');
+    expect(lines[chalk + 1]).toContain('Krafttraining');
+    expect(lines[pacelab + 2]).toContain('Gelöst: verlorene Form');
+    expect(lines[chalk + 2]).toContain('Gelöst: mehr aus einem Eintrag');
+  });
+
+  it('links the source of the site instead of listing it as a project', () => {
+    term.run('projects');
+
+    expect(indexOf(term.lines(), 'portfolio')).toBe(-1);
+    expect(term.document.querySelector('#output [data-url$="/portfolio"]').textContent).toBe('GitHub');
   });
 
   it('shows no em-dash in any project string a visitor reads', () => {
@@ -82,12 +91,12 @@ describe('projects', () => {
 });
 
 describe('the projects directory', () => {
-  it('lists pacelab.md before portfolio.md', () => {
+  it('lists pacelab.md before chalk.md', () => {
     term.run('ls projects');
     const text = term.text();
 
     expect(text).toContain('pacelab.md');
-    expect(text.indexOf('pacelab.md')).toBeLessThan(text.indexOf('portfolio.md'));
+    expect(text.indexOf('pacelab.md')).toBeLessThan(text.indexOf('chalk.md'));
   });
 
   it('cats a generated page for PaceLab', () => {

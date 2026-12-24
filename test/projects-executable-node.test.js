@@ -27,7 +27,7 @@ function listing(term) {
 
 describe('ls projects/', () => {
   it('lists the runnable project twice — the document and the executable', () => {
-    expect(listing(term)).toBe('pacelab*  pacelab.md  chalk*  chalk.md  portfolio.md');
+    expect(listing(term)).toBe('pacelab*  pacelab.md  chalk*  chalk.md');
   });
 
   it('hangs the marker off the name rather than spelling it into the name', () => {
@@ -64,12 +64,13 @@ describe('ls projects/', () => {
 });
 
 describe('a project that does not claim to run', () => {
-  it('gets its document and nothing else', () => {
-    const line = listing(term);
+  it('gets its document and nothing else', async () => {
+    const custom = await mountTerminal({ projects: [{ id: 'quiet', name: 'Quiet', description: 'q', stack: ['x'] }] });
 
-    expect(line).toContain('portfolio.md');
-    expect(line).not.toMatch(/portfolio\*/);
-    expect(line.split(/\s+/)).not.toContain('portfolio');
+    custom.run('ls projects/');
+    expect(custom.lines().at(-1)).toBe('quiet.md');
+
+    custom.cleanup();
   });
 });
 

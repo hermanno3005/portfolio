@@ -17,9 +17,8 @@
  *
  *   2. The scripts are injected *after* the document has finished loading. The
  *      DOMContentLoaded handler in commands.js — which calls `Term.init()` and
- *      kicks off the animated boot sequence — therefore never runs. Tests get a
- *      terminal with an empty `#output` and no pending timers, instead of one
- *      racing a ~1.5s typewriter animation.
+ *      prints the first screen — therefore never runs. Tests get a terminal with
+ *      an empty `#output`; the ones about the first screen print it themselves.
  *
  *      The cost is that everything else in that handler is skipped too: the
  *      titlebar buttons. The three pieces tests do need — the delegated click
@@ -91,9 +90,10 @@ function sourceOf(rel) {
  *
  * `reducedMotion` makes `prefers-reduced-motion: reduce` match, the way a
  * visitor's OS setting does. `scripts` replaces the load order, for the tests
- * that ask whether the order matters.
+ * that ask whether the order matters. `language` is what the browser reports as
+ * the visitor's own; jsdom's default is en-US.
  */
-export async function mountTerminal({ projects, reducedMotion = false, scripts = SCRIPTS } = {}) {
+export async function mountTerminal({ projects, reducedMotion = false, scripts = SCRIPTS, language } = {}) {
   const scriptErrors = [];
   const warnings = [];
   const virtualConsole = new VirtualConsole();
@@ -112,6 +112,8 @@ export async function mountTerminal({ projects, reducedMotion = false, scripts =
     if (window.document.readyState === 'complete') resolve();
     else window.addEventListener('load', resolve, { once: true });
   });
+
+  if (language) Object.defineProperty(window.navigator, 'language', { value: language });
 
   /* jsdom has no matchMedia; every browser does, and terminal.js reads it at parse time.
      Nothing matches by default — the same answer a browser gives with no preference set.
@@ -156,7 +158,7 @@ export async function mountTerminal({ projects, reducedMotion = false, scripts =
   /* The three pieces of the DOM-ready block tests need — see the note above.
      `Term.wireInput()` is the keyboard half of `Term.init()`, split out for the
      same reason `wireOutputClicks()` was: it lets a test have key handling
-     without also starting the boot animation. */
+     without also printing the first screen. */
   window.eval('wireOutputClicks()');
   window.eval('Term.wireInput()');
   window.eval('initMobileCard()');
@@ -237,7 +239,7 @@ export async function mountTerminal({ projects, reducedMotion = false, scripts =
 
     /**
      * Every locale, for the strings a test cannot reach through the terminal —
-     * the ones the animated boot sequence types out.
+     * the ones the first screen prints.
      */
     locales() {
       return window.eval('DATA.locales');

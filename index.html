@@ -12,8 +12,11 @@
   <meta property="og:title" content="Hermann Aust · Intelligent Manufacturing Engineer from 01/2027" />
   <meta property="og:description" content="From January 2027 in semiconductor manufacturing at ESMC. Background in vehicle integration and Python tooling. Explore the interactive terminal portfolio." />
   <meta property="og:url" content="https://hermann-aust.com/" />
-  <!-- TODO: add a 1200x630 screenshot and uncomment:
-  <meta property="og:image" content="https://hermann-aust.com/assets/og-image.png" /> -->
+  <meta property="og:image" content="https://hermann-aust.com/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A terminal window introducing Hermann Aust, Intelligent Manufacturing Engineer at ESMC from January 2027" />
+  <meta name="twitter:card" content="summary_large_image" />
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <!-- JetBrains Mono is self-hosted (assets/fonts/, OFL license) — no Google Fonts
@@ -25,15 +28,17 @@
   <div id="window">
     <div id="titlebar">
       <div id="traffic-lights">
-        <span class="dot red"    id="btn-close"></span>
-        <span class="dot yellow" id="btn-minimize"></span>
-        <span class="dot green"  id="btn-fullscreen"></span>
+        <button type="button" class="dot red"    id="btn-close"      aria-label="Close window"></button>
+        <button type="button" class="dot yellow" id="btn-minimize"   aria-label="Minimize window"></button>
+        <button type="button" class="dot green"  id="btn-fullscreen" aria-label="Toggle fullscreen"></button>
       </div>
       <span id="window-title">hermann@portfolio — zsh</span>
+      <!-- Names the language it leads to; filled in by showLangSwitch(). -->
+      <button type="button" class="lang-switch" id="lang-switch" lang="de">DE</button>
     </div>
 
     <div id="terminal" tabindex="0">
-      <div id="output"></div>
+      <div id="output" role="log" aria-live="polite" aria-label="Terminal output"></div>
 
       <div id="input-line">
         <span id="prompt-display"></span>
@@ -55,10 +60,11 @@
 
   <!-- Mobile recruiter card (shown only on touch devices ≤900px, incl. landscape phones; desktop never sees it) -->
   <main id="mobile-card">
-    <!-- The terminal window's own title bar, at phone size. Decorative: the
-         card has no window to close. -->
-    <div class="mc-titlebar" aria-hidden="true">
-      <span class="mc-lights"><span></span><span></span><span></span></span>hermann@portfolio — zsh
+    <!-- The terminal window's own title bar, at phone size. The lights are
+         decorative: the card has no window to close. -->
+    <div class="mc-titlebar">
+      <span aria-hidden="true"><span class="mc-lights"><span></span><span></span><span></span></span>hermann@portfolio — zsh</span>
+      <button type="button" class="lang-switch" id="mc-lang" lang="de">DE</button>
     </div>
     <div class="mc-inner">
       <div class="mc-prompt">hermann@portfolio:~$ whoami</div>
@@ -81,7 +87,6 @@
       <a class="mc-btn" id="mc-github" target="_blank" rel="noopener">→ GitHub</a>
       <a class="mc-btn" id="mc-email">→ Email</a>
 
-      <p class="mc-footer">Open on desktop for the full terminal experience ↗</p>
     </div>
   </main>
 

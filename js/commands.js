@@ -4,9 +4,64 @@ const COMMANDS = {};
 
 function reg(name, fn) { COMMANDS[name] = fn; }
 
-/* ─── help ─── */
+/* ── Shared pieces ── */
+
+/* A line of the shell's own voice, in the active language. Values are escaped
+   by the caller. */
+function msg(key, x = '') {
+  return DATA.locales[DATA.lang].msg[key].replace('{x}', x);
+}
+
+/* Something that runs a command when clicked, tapped or reached with the
+   keyboard. A real button, so the last of those comes for free. */
+function cmdButton(cmd, label, cls = 'green run-link') {
+  return `<button type="button" class="${cls}" data-cmd="${cmd}">${label}</button>`;
+}
+
+/* Something that opens a page. A real link, for the same reason. */
+function urlLink(url, label = url) {
+  const u = Term.escHtml(url);
+  return `<a class="link" href="${u}" data-url="${u}" target="_blank" rel="noopener">${Term.escHtml(label)}</a>`;
+}
+
+/* Menu rows, for the first screen and for `help`: one column width for both, so
+   the two line up when they share a screen. */
+const MENU_COL = 12;
+function menuRows(rows) {
+  return rows.map(([name, desc, cmd = name]) =>
+    `  ${cmdButton(cmd, name)}${' '.repeat(MENU_COL - name.length)}<span class="dim">·</span> ${desc}`,
+  ).join('\n');
+}
+
+/* ─── The first screen ───
+   Who this is and where to go next, readable and clickable without knowing what
+   a terminal is. Printed at boot, and again after a language switch. */
+function printIntro({ greet = false } = {}) {
+  const l = DATA.locales[DATA.lang];
+  const [name, role] = l.about.split('\n');
+  if (greet) {
+    /* Typed out by CSS, so the text is in the page from the first frame and the
+       prompt below it never waits. */
+    Term.printRaw(`<span class="typed" style="--n:${l.welcome.length}">${l.welcome}</span>`, 'green');
+    Term.printRaw('');
+  }
+  Term.printRaw(`<h1 class="intro-name">${name}</h1>`);
+  Term.printRaw(role, 'bold');
+  Term.printRaw(l.introLine);
+  Term.printRaw('');
+  Term.printRaw(menuRows(l.introRows), 'menu');
+  Term.printRaw('');
+  Term.printRaw(l.helpHint, 'dim');
+}
+
+/* ─── help ───
+   A menu for a visitor, not an inventory: the shell commands left out of it
+   (cd, cat, pwd, history, clear, neofetch, echo, uname) all still run and still
+   Tab-complete. */
 reg('help', ({ printRaw }) => {
-  printRaw(DATA.locales[DATA.lang].help.trim());
+  const l = DATA.locales[DATA.lang];
+  const rule = `<span class="dim">${'─'.repeat(59)}</span>`;
+  printRaw(`<span class="cyan bold">${l.helpTitle}</span>\n${rule}\n${menuRows(l.helpRows)}\n${rule}\n  ${l.helpFoot}`, 'menu');
 });
 
 /* ─── whoami / about ─── */
@@ -22,8 +77,10 @@ reg('pwd', ({ cwd, printText }) => printText(cwd));
    Pass a command to make it a tap target; a directory listing names things
    rather than offering to run them, so it leaves the marker inert. */
 function runMarker(cmd) {
+  /* The name beside it already runs the same command, so the keyboard and a
+     screen reader get that one and are spared the duplicate. */
   return cmd
-    ? `<span class="heat run-link" data-cmd="${cmd}">*</span>`
+    ? `<button type="button" class="heat run-link" data-cmd="${cmd}" tabindex="-1" aria-hidden="true">*</button>`
     : `<span class="heat">*</span>`;
 }
 
@@ -32,7 +89,7 @@ function runMarker(cmd) {
    somewhere — see the note on `.run-link` in style.css. */
 function binaryFileLine(label, cmd, tail, { runs = false } = {}) {
   const cls = runs ? 'green run-link' : 'cyan link';
-  return `<span class="dim">Binary file — </span><span class="${cls}" data-cmd="${cmd}">${label}</span><span class="dim"> ${tail}</span>`;
+  return `<span class="dim">${msg('binary')}</span>${cmdButton(cmd, label, cls)}<span class="dim"> ${tail}</span>`;
 }
 
 /* ─── ls ─── */
@@ -41,7 +98,7 @@ reg('ls', ({ args, cwd, printRaw, resolvePath, fsNode, escHtml }) => {
   const node   = fsNode(target);
 
   if (!node) {
-    printRaw(`<span class="red">ls: ${escHtml(args[0] || target)}: No such file or directory</span>`);
+    printRaw(`<span class="red">ls: ${escHtml(args[0] || target)}: ${msg('noEntry')}</span>`);
     return;
   }
   if (node.type === 'file') {
@@ -58,7 +115,7 @@ reg('ls', ({ args, cwd, printRaw, resolvePath, fsNode, escHtml }) => {
     return `<span class="${isDir ? 'cyan bold' : 'fg'}">${escHtml(name)}${isDir ? '/' : ''}</span>${marker}`;
   });
 
-  printRaw(items.join('  ') || '<span class="dim">(empty)</span>');
+  printRaw(items.join('  ') || `<span class="dim">${msg('empty')}</span>`);
 });
 
 /* ─── cd ─── */
@@ -67,11 +124,11 @@ reg('cd', ({ args, cwd, printRaw, resolvePath, fsNode, escHtml, setCwd }) => {
   const node   = fsNode(target);
 
   if (!node) {
-    printRaw(`<span class="red">cd: ${escHtml(args[0] || target)}: No such file or directory</span>`);
+    printRaw(`<span class="red">cd: ${escHtml(args[0] || target)}: ${msg('noEntry')}</span>`);
     return;
   }
   if (node.type !== 'dir') {
-    printRaw(`<span class="red">cd: not a directory: ${escHtml(args[0])}</span>`);
+    printRaw(`<span class="red">cd: ${msg('notDir')}: ${escHtml(args[0])}</span>`);
     return;
   }
   setCwd(target);
@@ -80,7 +137,7 @@ reg('cd', ({ args, cwd, printRaw, resolvePath, fsNode, escHtml, setCwd }) => {
 /* ─── cat ─── */
 reg('cat', ({ args, cwd, printRaw, printText, resolvePath, fsNode, escHtml }) => {
   if (!args[0]) {
-    printRaw('<span class="dim">Usage: cat &lt;file&gt;</span>');
+    printRaw(`<span class="dim">${msg('catUsage')}</span>`);
     return;
   }
 
@@ -88,20 +145,20 @@ reg('cat', ({ args, cwd, printRaw, printText, resolvePath, fsNode, escHtml }) =>
   const node   = fsNode(target);
 
   if (!node) {
-    printRaw(`<span class="red">cat: ${escHtml(args[0])}: No such file or directory</span>`);
+    printRaw(`<span class="red">cat: ${escHtml(args[0])}: ${msg('noEntry')}</span>`);
     return;
   }
   if (node.type === 'dir') {
-    printRaw(`<span class="red">cat: ${escHtml(args[0])}: Is a directory</span>`);
+    printRaw(`<span class="red">cat: ${escHtml(args[0])}: ${msg('isDir')}</span>`);
     return;
   }
   if (node.exec) {
     const id = escHtml(node.exec);
-    printRaw(binaryFileLine(id, id, 'to run it.', { runs: true }));
+    printRaw(binaryFileLine(id, id, msg('toRun'), { runs: true }));
     return;
   }
   if (node.content === '__CV__') {
-    printRaw(binaryFileLine('open cv.pdf', 'open cv', 'to download (English or German).'));
+    printRaw(binaryFileLine('open cv.pdf', 'open cv', msg('toDownload')));
     return;
   }
 
@@ -120,64 +177,58 @@ function downloadCv(lang, printRaw) {
   a.href = cv.url;
   a.download = cv.name;
   a.click();
-  printRaw(`<span class="dim">Downloading </span><span class="cyan">${cv.name}</span><span class="dim">…</span>`);
+  printRaw(msg('downloading', `<span class="cyan">${cv.name}</span>`), 'dim');
 }
+
+/* ─── cv ─── */
+function openCv(which, printRaw) {
+  if (['en', 'english'].includes(which)) return downloadCv('en', printRaw);
+  if (['de', 'german', 'deutsch'].includes(which)) return downloadCv('de', printRaw);
+
+  printRaw(`<span class="dim">${msg('chooseCv')}</span>
+  ${cmdButton('open cv en', 'open cv en', 'cyan link')}  <span class="dim">· English</span>
+  ${cmdButton('open cv de', 'open cv de', 'cyan link')}  <span class="dim">· Deutsch</span>`);
+}
+
+reg('cv', ({ args, printRaw }) => openCv((args[0] || '').toLowerCase(), printRaw));
 
 /* ─── open ─── */
 reg('open', ({ args, printRaw, escHtml }) => {
   const arg  = (args[0] || '').toLowerCase();
   const arg2 = (args[1] || '').toLowerCase();
 
-  /* CV download — choose a language */
-  if (arg === 'cv' || arg === 'cv.pdf') {
-    let lang = '';
-    if (['en', 'english'].includes(arg2)) lang = 'en';
-    else if (['de', 'german', 'deutsch'].includes(arg2)) lang = 'de';
+  if (arg === 'cv' || arg === 'cv.pdf') { openCv(arg2, printRaw); return; }
 
-    if (lang) {
-      downloadCv(lang, printRaw);
-    } else {
-      const de = DATA.lang === 'de';
-      const prompt = de ? 'Wähle eine Version zum Herunterladen:'
-                        : 'Choose a version to download:';
-      printRaw(`<span class="dim">${prompt}</span>
-  <span class="cyan link" data-cmd="open cv en">open cv en</span>  <span class="dim">· English</span>
-  <span class="cyan link" data-cmd="open cv de">open cv de</span>  <span class="dim">· Deutsch</span>`);
-    }
+  if (arg === 'email') {
+    /* mailto in a new tab leaves a blank tab behind in some browsers */
+    location.href = `mailto:${DATA.links.email}`;
+    printRaw(msg('openMail'), 'dim');
     return;
   }
 
-  const urlMap = {
-    github:   DATA.links.github,
-    linkedin: DATA.links.linkedin,
-    email:    DATA.links.email ? `mailto:${DATA.links.email}` : null,
-  };
-
-  if (urlMap[arg] !== undefined) {
-    const url = urlMap[arg];
-    if (!url) {
-      printRaw(`<span class="red">open: no URL configured for '${arg}'</span> Try github, linkedin or email`);
-      return;
-    }
-    if (arg === 'email') {
-      /* mailto in a new tab leaves a blank tab behind in some browsers */
-      location.href = url;
-      printRaw(`<span class="dim">Opening your mail client…</span>`);
-      return;
-    }
+  /* A configured name, or any web address the visitor typed out. */
+  const url = { github: DATA.links.github, linkedin: DATA.links.linkedin }[arg]
+    || (/^https?:\/\//.test(arg) ? args[0] : null);
+  if (url) {
     window.open(url, '_blank', 'noopener');
-    printRaw(`<span class="dim">Opening </span><span class="cyan">${url}</span><span class="dim"> in a new tab…</span>`);
+    printRaw(msg('opening', `<span class="cyan">${escHtml(url)}</span>`), 'dim');
     return;
   }
 
-  /* Generic URL */
-  if (arg.startsWith('http://') || arg.startsWith('https://')) {
-    window.open(args[0], '_blank', 'noopener');
-    printRaw(`<span class="dim">Opening </span><span class="cyan">${escHtml(args[0])}</span><span class="dim">…</span>`);
-    return;
-  }
+  const targets = ['github', 'linkedin', 'email', 'cv']
+    .map(t => cmdButton(`open ${t}`, t, 'cyan link')).join('  ');
+  printRaw(arg ? `<span class="red">${msg('openUnknown', escHtml(arg))}</span>` : `<span class="dim">${msg('openWhat')}</span>`);
+  printRaw(`  ${targets}`);
+});
 
-  printRaw(`<span class="red">open: unknown target '${escHtml(arg)}'</span> — try: <span class="cyan">open github</span>, <span class="cyan">open cv.pdf</span>`);
+/* ─── experience ─── */
+reg('experience', ({ printRaw, escHtml }) => {
+  const l = DATA.locales[DATA.lang];
+  printRaw(`<span class="cyan bold">${l.experienceTitle}</span>`);
+  l.experience.forEach(e => {
+    printRaw(`<div class="exp"><span class="dim">${escHtml(e.when)}</span><div><span class="bold">${escHtml(e.role)}</span> <span class="cyan">${escHtml(e.org)}</span><br>${escHtml(e.what)}</div></div>`);
+  });
+  printRaw(`<span class="dim">${l.experienceFoot}</span> ${cmdButton('cv', 'cv')}`);
 });
 
 /* ─── projects ─── */
@@ -201,22 +252,24 @@ function printProjectBlock(p, { printRaw, escHtml }, { advertise = false } = {})
        will tap. */
     const id = escHtml(p.id);
     const marker = p.runnable ? runMarker(id) : '';
-    printRaw(`  <span class="green bold run-link" data-cmd="${id}">${name}</span>${marker}`);
+    printRaw(`  ${cmdButton(id, name, 'green bold run-link')}${marker}`);
   }
   printRaw(`  <span class="dim">${escHtml(p.description)}</span>`);
+  if (p.solved) printRaw(`  ${msg('solved')} <span class="dim">${escHtml(p.solved)}</span>`);
   printRaw(`  Stack: <span class="cyan">${p.stack.map(escHtml).join(' · ')}</span>`);
-  if (p.url) printRaw(`  URL:   <span class="link" data-url="${escHtml(p.url)}">${escHtml(p.url)}</span>`);
+  if (p.url) printRaw(`  URL:   ${urlLink(p.url)}`);
 }
 
 reg('projects', (ctx) => {
   const { printRaw } = ctx;
-  printRaw(`<span class="cyan bold">Projects</span>`);
+  printRaw(`<span class="cyan bold">${msg('projects')}</span>`);
   printRaw(`<span class="dim">───────────────────────────────────────────────────────────</span>`);
   DATA.projects.forEach(p => {
     printProjectBlock(p, ctx, { advertise: true });
     printRaw('');
   });
   printRaw(`<span class="dim">${DATA.locales[DATA.lang].projectsTip}</span>`);
+  printRaw(`<span class="dim">${msg('source')}</span> ${urlLink(DATA.links.source, 'GitHub')}`);
 });
 
 /* ─── skills ─── */
@@ -239,23 +292,19 @@ reg('contact', ({ printRaw, escHtml }) => {
 /* ─── clear ─── */
 reg('clear', ({ clear }) => clear());
 
-/* ─── echo (unlisted) ───
-   Kept for shell fidelity, left out of `help`: it states no fact about Hermann,
-   and `help` is a recruiter-facing menu rather than a command inventory. It
-   still runs and still Tab-completes. Same for `uname` below. */
+/* ─── echo (unlisted, like every command `help` leaves out) ─── */
 reg('echo', ({ args, printText }) => printText(args.join(' ')));
 
 /* ─── history ─── */
 reg('history', ({ printRaw, escHtml }) => {
   const hist = Term._history;
-  if (!hist.length) { printRaw('<span class="dim">(empty)</span>'); return; }
-  hist.forEach((cmd, i) => {
-    const n = String(hist.length - i).padStart(4, ' ');
-    printRaw(`<span class="dim">${n}</span>  ${escHtml(cmd)}`);
+  /* Kept newest first for the ↑ key; printed oldest first, as a shell does. */
+  [...hist].reverse().forEach((cmd, i) => {
+    printRaw(`<span class="dim">${String(i + 1).padStart(4, ' ')}</span>  ${escHtml(cmd)}`);
   });
 });
 
-/* ─── uname (unlisted — see `echo` above) ─── */
+/* ─── uname (unlisted) ─── */
 reg('uname', ({ args, printRaw }) => {
   const all = args.includes('-a');
   if (all) {
@@ -267,22 +316,9 @@ reg('uname', ({ args, printRaw }) => {
 
 /* ─── neofetch ─── */
 reg('neofetch', ({ printRaw }) => {
-  /* Backslashes must be doubled — '\~' in a JS string silently drops the backslash */
-  const art = [
-    '                    ____----------- _____                    ',
-    '    \\~~~~~~~~~~/~_--~~~------~~~~~     \\                     ',
-    '  `---`\\  _-~      |                   \\                     ',
-    '    _-~  <_         |                     \\[]                ',
-    '  / ___     ~~--[""] |      ________--------_                ',
-    '  > /~` \\    |-.   `\\~~.~~~~~                _ ~ - _         ',
-    '   ~|  ||\\%  |       |    ~  ._                ~ _   ~ ._    ',
-    '   `_//|_%  \\      |          ~  .              ~-_   /\\     ',
-    '           `--__     |    _-____  /\\               ~-_ \\/.   ',
-    '                 ~--_ /  ,/ -~-_ \\ \\/          _______---~/  ',
-    '                     ~~-/._<   \\ \\`~~~~~~~~~~~~~     ##--~/  ',
-    '                           \\    ) |`------##---~~~~-~  ) )   ',
-    '                            ~-_/_/                  ~~ ~~    ',
-  ];
+  /* A wafer: rows of dies, as many as fit the circle at that height. */
+  const dies = [4, 8, 10, 10, 12, 12, 12, 12, 10, 10, 8, 4];
+  const art  = dies.map(n => ' '.repeat(12 - n) + '[]'.repeat(n));
 
   const started = Date.now() - (window._bootTime || Date.now());
   const upSec   = Math.floor(started / 1000);
@@ -292,7 +328,7 @@ reg('neofetch', ({ printRaw }) => {
     ['', `<span class="green bold">Hermann Aust</span>`],
     ['', ''],
     ['OS',       'HermannOS 1.0 (Cloudflare Edge)'],
-    ['Role',     DATA.locales[DATA.lang].neofetchRole],
+    [msg('role'), DATA.locales[DATA.lang].neofetchRole],
     ['Shell',    'zsh (portfolio edition)'],
     ['Uptime',   upStr],
   ];
@@ -317,38 +353,52 @@ reg('neofetch', ({ printRaw }) => {
 reg('lang', ({ args, printRaw, escHtml }) => {
   const target = (args[0] || '').toLowerCase();
 
+  const choices = `${cmdButton('lang en', 'lang en')}  ${cmdButton('lang de', 'lang de')}`;
+
   if (!target) {
-    const current = DATA.lang === 'de' ? 'Deutsch 🇩🇪' : 'English 🇬🇧';
-    printRaw(`Current language: <span class="cyan">${current}</span>  — try <span class="green">lang de</span> or <span class="green">lang en</span>`);
+    printRaw(`${msg('langNow', `<span class="cyan">${DATA.lang === 'de' ? 'Deutsch' : 'English'}</span>`)}  ${choices}`);
     return;
   }
-
   if (!DATA.locales[target]) {
-    printRaw(`<span class="red">lang: unknown language '${escHtml(target)}'</span> — available: <span class="cyan">en</span>, <span class="cyan">de</span>`);
+    printRaw(`<span class="red">${msg('langUnknown', escHtml(target))}</span>  ${choices}`);
     return;
   }
-
   if (target === DATA.lang) {
-    const already = DATA.lang === 'de' ? 'Sprache ist bereits Deutsch.' : 'Language is already English.';
-    printRaw(`<span class="dim">${already}</span>`);
+    printRaw(`<span class="dim">${msg('langSame')}</span>`);
     return;
   }
 
-  DATA.setLang(target);
-
-  const confirmMsg = target === 'de'
-    ? '<span class="green">Sprache auf Deutsch umgestellt.</span>'
-    : '<span class="green">Language switched to English.</span>';
-  printRaw(confirmMsg);
+  switchLang(target);
+  printRaw(`<span class="green">${msg('langDone')}</span>`);
+  printRaw('');
+  printIntro();
 });
 
+/* Everything that has to follow the language besides the terminal's own output:
+   the phone card, and the two switches, which name the language they lead to. */
+function switchLang(lang) {
+  DATA.setLang(lang);
+  initMobileCard();
+  showLangSwitch();
+}
+
+function showLangSwitch() {
+  const other = DATA.lang === 'de' ? 'en' : 'de';
+  for (const id of ['lang-switch', 'mc-lang']) {
+    const el = document.getElementById(id);
+    el.textContent = other.toUpperCase();
+    el.lang = other;
+    el.setAttribute('aria-label', other === 'de' ? 'Auf Deutsch umschalten' : 'Switch to English');
+  }
+}
+
 /* ─── sudo (Easter egg) ─── */
-reg('sudo', ({ raw, printRaw }) => {
+reg('sudo', ({ raw, printRaw, scrollBottom }) => {
   const isRmRf = raw.replace(/\s+/g, ' ').trim() === 'sudo rm -rf /' ||
                  raw.replace(/\s+/g, ' ').trim() === 'sudo rm -rf /*';
 
   if (!isRmRf) {
-    printRaw(`<span class="red">sudo: command not found or permission denied</span>`);
+    printRaw(`<span class="red">${msg('sudoDenied')}</span>`);
     return;
   }
 
@@ -363,16 +413,19 @@ reg('sudo', ({ raw, printRaw }) => {
   sudoInput.value = '';
   sudoInput.focus();
 
-  function acceptPassword(e) {
-    if (e.key !== 'Enter') return;
-    sudoInput.removeEventListener('keydown', acceptPassword);
+  /* Enter plays along; Escape or Ctrl+C backs out, as at a real prompt. */
+  function onPasswordKey(e) {
+    const cancel = e.key === 'Escape' || (e.ctrlKey && e.key.toLowerCase() === 'c');
+    if (e.key !== 'Enter' && !cancel) return;
+    e.preventDefault();
+    sudoInput.removeEventListener('keydown', onPasswordKey);
     sudoPromptEl.classList.add('hidden');
     inputLineEl.classList.remove('hidden');
     cmdInputEl.focus();
 
-    runEasterEgg();
+    if (cancel) { printRaw('^C'); scrollBottom(); } else runEasterEgg();
   }
-  sudoInput.addEventListener('keydown', acceptPassword);
+  sudoInput.addEventListener('keydown', onPasswordKey);
 });
 
 function runEasterEgg() {
@@ -465,18 +518,19 @@ DATA.projects.forEach(p => {
 window._bootTime = Date.now();
 
 /* ─── Start terminal ─── */
-/* Populate the mobile recruiter card from DATA so it stays in sync with the
-   content source. Always English (per design); the card is only ever shown on
-   touch devices via CSS — this just fills in text/links, it never affects desktop. */
+/* Fill the phone card from DATA, in the active language. It is only ever shown
+   on touch devices, via CSS; this never affects the desktop. */
 function initMobileCard() {
   const card = document.getElementById('mobile-card');
   if (!card) return;
 
-  const about = (DATA.locales.en && DATA.locales.en.about || '').split('\n');
+  const l = DATA.locales[DATA.lang];
+  const [name, role] = l.about.split('\n');
   const setText = (id, text) => { const el = document.getElementById(id); if (el && text) el.textContent = text; };
-  setText('mc-name', about[0]);
-  setText('mc-role', about[1]);
-  setText('mc-bio',  about.slice(2).join(' ').trim());
+  setText('mc-name',  name);
+  setText('mc-role',  role);
+  setText('mc-bio',   l.cardBio);
+  setText('mc-email', `→ ${DATA.links.email}`);
 
   const setHref = (id, href) => { const el = document.getElementById(id); if (el && href) el.href = href; };
   setHref('mc-linkedin', DATA.links.linkedin);
@@ -519,13 +573,13 @@ function initMobileCard() {
 /* Clicks on the output: `data-url` opens a link, `data-cmd` runs a command.
    Delegated, so output printed later is covered without re-wiring. Named and
    called from the DOM-ready block below rather than written inline there, so a
-   test can wire clicks up without also booting the typewriter animation. */
+   test can wire clicks up without also printing the first screen. */
 function wireOutputClicks() {
   document.getElementById('output').addEventListener('click', (e) => {
     const url = e.target.dataset.url;
     if (url) {
       /* Only allow http/https URLs — reject javascript: and other schemes */
-      if (/^https?:\/\//i.test(url)) window.open(url, '_blank', 'noopener');
+      if (/^https?:\/\//i.test(url)) { e.preventDefault(); window.open(url, '_blank', 'noopener'); }
       return;
     }
     const cmd = e.target.dataset.cmd;
@@ -551,6 +605,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   wireOutputClicks();
+  showLangSwitch();
+  document.getElementById('lang-switch').addEventListener('click', (e) => Term.run(`lang ${e.currentTarget.lang}`));
+  document.getElementById('mc-lang').addEventListener('click', (e) => switchLang(e.currentTarget.lang));
 
   Term.init();
 
@@ -569,7 +626,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   closedScreen.addEventListener('click', dismissClosedScreen);
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && closedScreen.classList.contains('active')) dismissClosedScreen();
+    if (!closedScreen.classList.contains('active')) return;
+    if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); dismissClosedScreen(); }
   });
 
   /* Yellow — minimize: collapse terminal body, click title bar to restore */

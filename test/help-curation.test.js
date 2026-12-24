@@ -1,6 +1,5 @@
 /*
- * The help list is curated — see the note above `echo` in js/commands.js for
- * why these two are absent from it.
+ * The help list is curated — see the note above `help` in js/commands.js.
  *
  * The second half of this file carries as much weight as the first: once the
  * names are gone from `help`, the commands look unreferenced, and the natural
@@ -34,7 +33,7 @@ function helpRows() {
 }
 
 describe('the help list', () => {
-  it('does not advertise echo or uname, in either language', () => {
+  it('leaves the plain shell commands out, in either language', () => {
     for (const [lang, heading] of [['en', 'Available commands'], ['de', 'Verfügbare Befehle']]) {
       term.run('clear');
       term.run(`lang ${lang}`);
@@ -43,7 +42,7 @@ describe('the help list', () => {
       /* Without this the test would also pass on a `help` that printed nothing. */
       expect(term.text(), lang).toContain(heading);
 
-      for (const name of ['echo', 'uname']) {
+      for (const name of ['echo', 'uname', 'pwd', 'cd', 'cat', 'history', 'clear', 'neofetch']) {
         expect(helpRows().map(l => l.trim().split(' ')[0]), `${lang} ${name}`).not.toContain(name);
       }
     }

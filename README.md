@@ -11,10 +11,13 @@ step, no runtime dependencies, deployed on Cloudflare.
 
 ## Features
 
-- Interactive shell: `help`, `whoami`, `ls`/`cd`/`cat` over a virtual filesystem,
-  tab completion, command history, `neofetch`, a `sudo rm -rf /` easter egg
-- Bilingual content (`lang en` / `lang de`)
-- CV download in both languages (`open cv`)
+- A first screen that can be clicked through without typing: `experience`,
+  `projects`, `cv`, `contact`
+- Interactive shell underneath: `ls`/`cd`/`cat` over a virtual filesystem, tab
+  completion, command history, `neofetch`, a `sudo rm -rf /` easter egg
+- English and German, following the browser's language, with a switch in the
+  title bar (or `lang en` / `lang de`)
+- CV download in both languages (`cv`)
 - Recruiter card instead of the terminal on touch devices ≤900px
 - Self-hosted JetBrains Mono (variable font, OFL — see `assets/fonts/`),
   no third-party requests

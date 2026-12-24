@@ -9,7 +9,7 @@ const DATA = {
   locales: {
     en: {
       about: `Hermann Aust
-Intelligent Manufacturing Engineer (from 01/2027)
+Intelligent Manufacturing Engineer (from 01/2027)
 
 Dipl.-Ing. in Mechanical Engineering — Automotive Engineering, TU Dresden.
 From January 2027 at ESMC, the European Semiconductor Manufacturing Company in Dresden, starting with a one-year traineeship at TSMC in Taiwan.
@@ -32,14 +32,22 @@ Before that: vehicle integration at Bertrandt, and Python tooling for CAN bus an
   GitHub     https://github.com/hermanno3005
   Email      hermannaust00@gmail.com
   LinkedIn   https://www.linkedin.com/in/hermann-aust/
-
-─────────────────────────────────────────────────────
-  Type 'open github' to open GitHub in a new tab.`,
+`,
 
       projectDescriptions: [
         'Python pipeline that strips weather and terrain out of my running data to show the fitness trend underneath - built on the intervals.icu and Open-Meteo APIs.',
         'iOS strength tracker that reads a rep-max out of every entry and keeps the strength curve up to date, so I know what to load at the rack - everything stays on the phone.',
-        'This terminal-style portfolio website - Ghostty-themed, vanilla JS, hosted on Cloudflare.',
+      ],
+      /* What was hard about each one - same order as the descriptions. */
+      projectSolved: [
+        'telling lost fitness from summer heat. Every run gets the same correction, so a whole season stays comparable.',
+        'getting more out of one lift. A best at 5 reps also proves 1 to 4, so a single entry can move several points of the curve.',
+      ],
+      /* What puts a project on the phone card, and its copy there: one short
+         line for a 375px phone. No line, no row. */
+      cardLines: [
+        'running pace minus hills and heat',
+        'what to load, from every past lift',
       ],
       /* Printed under the projects list — the only place the site advertises that
          projects run. Markup, like `help` above: the `*` must be warm to be found.
@@ -55,31 +63,81 @@ Before that: vehicle integration at Bertrandt, and Python tooling for CAN bus an
       demoTooNarrow: 'terminal too narrow for the animation — widen the window and run {cmd} again',
 
       neofetchRole: 'Intelligent Manufacturing Engineer (from 01/2027)',
-      welcome: "Hey, nice to meet you.\nI'm Hermann, have fun looking around.",
-      helpHint: "Type 'help' to see available commands.",
+      welcome: 'Hey, nice to meet you.',
+      introLine: 'ESMC in Dresden, starting with a one-year traineeship at TSMC in Taiwan.',
+      cardBio: 'Joining ESMC in Dresden in January 2027, starting with a one-year traineeship at TSMC in Taiwan.',
+      helpHint: "Click a command or type it. 'help' lists the rest.",
 
-      help: `<span class="cyan bold">Available commands</span>
-<span class="dim">───────────────────────────────────────────────────────────</span>
-  <span class="green">whoami</span>      · About me
-  <span class="green">ls</span>          · List directory contents
-  <span class="green">cd</span>          · Change directory
-  <span class="green">cat</span>         · Display file contents
-  <span class="green">pwd</span>         · Print current directory
-  <span class="green">open</span>        · Open a URL or download CV  (open github / open cv.pdf)
-  <span class="green">projects</span>    · List my projects
-  <span class="green">skills</span>      · Display my skill set
-  <span class="green">contact</span>     · Show contact information
-  <span class="green">neofetch</span>    · System info + ASCII art
-  <span class="green">history</span>     · Show command history
-  <span class="green">lang</span>        · Switch language  (lang de / lang en)
-  <span class="green">clear</span>       · Clear the terminal
-<span class="dim">───────────────────────────────────────────────────────────</span>
-  Use <span class="cyan">Tab</span> to autocomplete · <span class="cyan">↑ ↓</span> to navigate history`,
+      /* Menu rows: the command, what it does, and - only where a click should
+         run something other than the bare name - the command to run. */
+      introRows: [
+        ['experience', 'Where I have worked and studied'],
+        ['projects',   'What I build, with live demos'],
+        ['cv',         'Download my CV in English or German'],
+        ['contact',    'LinkedIn, GitHub and email'],
+      ],
+      helpTitle: 'Available commands',
+      helpRows: [
+        ['whoami',     'About me'],
+        ['experience', 'Where I have worked and studied'],
+        ['projects',   'What I build, with live demos'],
+        ['skills',     'What I work with'],
+        ['cv',         'Download my CV in English or German'],
+        ['contact',    'LinkedIn, GitHub and email'],
+        ['open',       'Open a link  (open github / open linkedin)'],
+        ['ls',         'Browse the files behind this page'],
+        ['lang',       'Auf Deutsch umschalten  (lang de)', 'lang de'],
+      ],
+      helpFoot: 'Use <span class="cyan">Tab</span> to autocomplete · <span class="cyan">↑ ↓</span> to navigate history',
+
+      experienceTitle: 'Experience',
+      experience: [
+        { when: 'from 01/2027', role: 'Intelligent Manufacturing Engineer', org: 'ESMC, Dresden',
+          what: 'Starting with a one-year traineeship at TSMC in Taiwan.' },
+        { when: '02/2026 - 12/2026', role: 'Vehicle Integration Engineer', org: 'Bertrandt',
+          what: 'Diagnosed and fixed faults across vehicle networks, upgraded test vehicles and commissioned vehicle functions.' },
+        { when: '11/2024 - 05/2025', role: 'Diploma Thesis Student', org: 'FSD Fahrzeugsystemdaten',
+          what: 'Built a data logger for evaluating automated driving functions, with the evaluation in Python.' },
+        { when: '10/2021 - 11/2024', role: 'Working Student', org: 'FSD Fahrzeugsystemdaten',
+          what: 'Automated the evaluation of CAN bus data in Python and wrote ROS nodes for sensors in test vehicles.' },
+        { when: '10/2019 - 05/2025', role: 'Dipl.-Ing. Mechanical Engineering', org: 'TU Dresden',
+          what: 'Specialised in automotive engineering.' },
+      ],
+      experienceFoot: 'The full list is in my',
+
+      /* Everything the shell says back. `{x}` is filled in, already escaped. */
+      msg: {
+        notFound:   'command not found: {x}',
+        notFoundTip:'type {help} for a list of commands',
+        noEntry:    'No such file or directory',
+        notDir:     'not a directory',
+        isDir:      'Is a directory',
+        empty:      '(empty)',
+        catUsage:   'Usage: cat &lt;file&gt;',
+        binary:     'Binary file — ',
+        toRun:      'to run it.',
+        toDownload: 'to download (English or German).',
+        chooseCv:   'Choose a version to download:',
+        downloading:'Downloading {x}…',
+        opening:    'Opening {x} in a new tab…',
+        openMail:   'Opening your mail client…',
+        openWhat:   'What should I open?',
+        openUnknown:"open: unknown target '{x}'",
+        projects:   'Projects',
+        solved:     'Solved:',
+        source:     'Source of this site:',
+        langNow:    'Current language: {x}',
+        langUnknown:"lang: unknown language '{x}'",
+        langSame:   'Language is already English.',
+        langDone:   'Language switched to English.',
+        sudoDenied: 'sudo: command not found or permission denied',
+        role:       'Role',
+      },
     },
 
     de: {
       about: `Hermann Aust
-Intelligent Manufacturing Engineer (ab 01/2027)
+Intelligent Manufacturing Engineer (ab 01/2027)
 
 Diplom-Ingenieur Maschinenbau — Vertiefung Fahrzeugtechnik, TU Dresden.
 Ab Januar 2027 bei ESMC, der European Semiconductor Manufacturing Company in Dresden, zum Einstieg mit einem einjährigen Traineeship bei TSMC in Taiwan.
@@ -102,14 +160,19 @@ Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fa
   GitHub     https://github.com/hermanno3005
   E-Mail     hermannaust00@gmail.com
   LinkedIn   https://www.linkedin.com/in/hermann-aust/
-
-─────────────────────────────────────────────────────
-  Tippe 'open github' um GitHub in einem neuen Tab zu öffnen.`,
+`,
 
       projectDescriptions: [
         'Python-Pipeline, die Wetter und Topografie aus meinen Laufdaten herausrechnet und den Fitness-Trend darunter sichtbar macht - auf Basis der APIs von intervals.icu und Open-Meteo.',
         'iOS-App fürs Krafttraining, die aus jedem Eintrag ein Rep-Max liest und die Kraftkurve aktuell hält, damit ich weiß, was an der Stange liegen muss - alles bleibt auf dem Gerät.',
-        'Diese terminal-basierte Portfolio-Website - Ghostty-Design, reines JavaScript, gehostet auf Cloudflare.',
+      ],
+      projectSolved: [
+        'verlorene Form von Sommerhitze zu unterscheiden. Jeder Lauf bekommt dieselbe Korrektur, so bleibt eine ganze Saison vergleichbar.',
+        'mehr aus einem Eintrag herauszuholen. Ein Bestwert bei 5 Wiederholungen belegt auch 1 bis 4, so kann er mehrere Punkte der Kurve verschieben.',
+      ],
+      cardLines: [
+        'Lauftempo ohne Berge und Hitze',
+        'was an die Stange kommt',
       ],
 
       /* See the English note above. */
@@ -120,43 +183,81 @@ Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fa
       demoTooNarrow: 'Terminal zu schmal für die Animation — Fenster verbreitern und {cmd} erneut ausführen',
 
       neofetchRole: 'Intelligent Manufacturing Engineer (ab 01/2027)',
-      welcome: "Hey, schön dich kennenzulernen.\nIch bin Hermann, viel Spaß beim Stöbern.",
-      helpHint: "Tippe 'help' für eine Übersicht der Befehle.",
+      welcome: 'Hey, schön dich kennenzulernen.',
+      introLine: 'ESMC in Dresden, zum Einstieg mit einem einjährigen Traineeship bei TSMC in Taiwan.',
+      cardBio: 'Ab Januar 2027 bei ESMC in Dresden, zum Einstieg mit einem einjährigen Traineeship bei TSMC in Taiwan.',
+      helpHint: "Klick einen Befehl an oder tippe ihn. 'help' zeigt den Rest.",
 
-      help: `<span class="cyan bold">Verfügbare Befehle</span>
-<span class="dim">───────────────────────────────────────────────────────────</span>
-  <span class="green">whoami</span>      · Über mich
-  <span class="green">ls</span>          · Verzeichnisinhalt anzeigen
-  <span class="green">cd</span>          · Verzeichnis wechseln
-  <span class="green">cat</span>         · Dateiinhalt anzeigen
-  <span class="green">pwd</span>         · Aktuelles Verzeichnis anzeigen
-  <span class="green">open</span>        · URL öffnen oder CV herunterladen  (open github / open cv.pdf)
-  <span class="green">projects</span>    · Projekte auflisten
-  <span class="green">skills</span>      · Fähigkeiten anzeigen
-  <span class="green">contact</span>     · Kontaktdaten anzeigen
-  <span class="green">neofetch</span>    · Systeminfo + ASCII-Art
-  <span class="green">history</span>     · Befehlsverlauf anzeigen
-  <span class="green">lang</span>        · Sprache wechseln  (lang de / lang en)
-  <span class="green">clear</span>       · Terminal leeren
-<span class="dim">───────────────────────────────────────────────────────────</span>
-  <span class="cyan">Tab</span> zur Autovervollständigung · <span class="cyan">↑ ↓</span> für Befehlsverlauf`,
+      introRows: [
+        ['experience', 'Wo ich gearbeitet und studiert habe'],
+        ['projects',   'Was ich baue, mit Live-Demos'],
+        ['cv',         'Lebenslauf auf Deutsch oder Englisch laden'],
+        ['contact',    'LinkedIn, GitHub und E-Mail'],
+      ],
+      helpTitle: 'Verfügbare Befehle',
+      helpRows: [
+        ['whoami',     'Über mich'],
+        ['experience', 'Wo ich gearbeitet und studiert habe'],
+        ['projects',   'Was ich baue, mit Live-Demos'],
+        ['skills',     'Womit ich arbeite'],
+        ['cv',         'Lebenslauf auf Deutsch oder Englisch laden'],
+        ['contact',    'LinkedIn, GitHub und E-Mail'],
+        ['open',       'Link öffnen  (open github / open linkedin)'],
+        ['ls',         'Die Dateien hinter dieser Seite durchsehen'],
+        ['lang',       'Switch to English  (lang en)', 'lang en'],
+      ],
+      helpFoot: '<span class="cyan">Tab</span> zur Autovervollständigung · <span class="cyan">↑ ↓</span> für Befehlsverlauf',
+
+      experienceTitle: 'Erfahrung',
+      experience: [
+        { when: 'ab 01/2027', role: 'Intelligent Manufacturing Engineer', org: 'ESMC, Dresden',
+          what: 'Zum Einstieg einjähriges Traineeship bei TSMC in Taiwan.' },
+        { when: '02/2026 - 12/2026', role: 'Fahrzeug-Integrator', org: 'Bertrandt',
+          what: 'Fehler im Fahrzeugverbund analysiert und behoben, Versuchsträger hochgerüstet und Fahrzeugfunktionen in Betrieb genommen.' },
+        { when: '11/2024 - 05/2025', role: 'Diplomand', org: 'FSD Fahrzeugsystemdaten',
+          what: 'Datenlogger zur Bewertung automatisierter Fahrfunktionen entwickelt, mit Auswertung in Python.' },
+        { when: '10/2021 - 11/2024', role: 'Werkstudent', org: 'FSD Fahrzeugsystemdaten',
+          what: 'Auswertung von CAN-Bus-Daten in Python automatisiert und ROS-Nodes für Sensoren in Testfahrzeugen geschrieben.' },
+        { when: '10/2019 - 05/2025', role: 'Dipl.-Ing. Maschinenbau', org: 'TU Dresden',
+          what: 'Vertiefung Fahrzeugtechnik.' },
+      ],
+      experienceFoot: 'Die ganze Liste steht im',
+
+      msg: {
+        notFound:   'Befehl nicht gefunden: {x}',
+        notFoundTip:'{help} zeigt alle Befehle',
+        noEntry:    'Datei oder Verzeichnis nicht gefunden',
+        notDir:     'kein Verzeichnis',
+        isDir:      'Ist ein Verzeichnis',
+        empty:      '(leer)',
+        catUsage:   'Verwendung: cat &lt;Datei&gt;',
+        binary:     'Binärdatei — ',
+        toRun:      'startet sie.',
+        toDownload: 'lädt ihn herunter (Deutsch oder Englisch).',
+        chooseCv:   'Wähle eine Version zum Herunterladen:',
+        downloading:'{x} wird heruntergeladen…',
+        opening:    '{x} wird in einem neuen Tab geöffnet…',
+        openMail:   'Dein E-Mail-Programm wird geöffnet…',
+        openWhat:   'Was soll ich öffnen?',
+        openUnknown:"open: unbekanntes Ziel '{x}'",
+        projects:   'Projekte',
+        solved:     'Gelöst:',
+        source:     'Quellcode dieser Seite:',
+        langNow:    'Aktuelle Sprache: {x}',
+        langUnknown:"lang: unbekannte Sprache '{x}'",
+        langSame:   'Sprache ist bereits Deutsch.',
+        langDone:   'Sprache auf Deutsch umgestellt.',
+        sudoDenied: 'sudo: Befehl nicht gefunden oder Zugriff verweigert',
+        role:       'Rolle',
+      },
     },
   },
 
-  /* `cardLine` is what puts a project on the mobile recruiter card, and its own
-     copy while it is there: one short line written for a 390px phone, not the
-     terminal's 59-column paragraph, which wraps four times in a row. The gate is
-     this field rather than `runnable` on purpose — putting work in front of a
-     recruiter is a copy decision, not a side effect of a project happening to
-     have a demo today. ~40 characters is what fits on one line at 12.5px; the
-     card test holds the ceiling at 42. Outside the locale blocks: the card is
-     English-only by design, and answers the German case with a second CV. */
   projects: [
     {
       id: 'pacelab',
       name: 'PaceLab',
       description: 'normalized pace from grade, heat and wind',
-      cardLine: 'normalized pace from grade, heat and wind',
       stack: ['Python', 'SQLite', 'Docker'],
       url: 'https://github.com/hermanno3005/pacelab',
       runnable: true,
@@ -165,19 +266,11 @@ Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fa
       id: 'chalk',
       name: 'Chalk',
       description: 'strength records, read as a curve',
-      cardLine: 'a rep-max out of every entry',
       /* One item that is true beats three that are inferred: an iOS app already
          says Swift. */
       stack: ['iOS'],
       url: 'https://github.com/hermanno3005/Chalk',
       runnable: true,
-    },
-    {
-      id: 'portfolio',
-      name: 'portfolio',
-      description: 'terminal-like portfolio website',
-      stack: ['HTML', 'CSS', 'JavaScript'],
-      url: 'https://github.com/hermanno3005/portfolio',
     },
   ],
 
@@ -185,6 +278,7 @@ Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fa
     github:   'https://github.com/hermanno3005',
     linkedin: 'https://www.linkedin.com/in/hermann-aust/',
     email:    'hermannaust00@gmail.com',
+    source:   'https://github.com/hermanno3005/portfolio',
   },
 
   /* Derived from active locale — do not edit directly */
@@ -210,6 +304,8 @@ Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fa
       if (l.projectDescriptions[i] !== undefined) {
         p.description = l.projectDescriptions[i];
       }
+      if (l.projectSolved[i]) p.solved = l.projectSolved[i];
+      if (l.cardLines[i]) p.cardLine = l.cardLines[i];
     });
 
     this._initFs();
@@ -222,9 +318,14 @@ Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fa
       '/home': { type: 'dir', children: ['hermann'] },
       '/home/hermann': {
         type: 'dir',
-        children: ['about.txt', 'projects', 'skills.txt', 'contact.txt', 'cv.pdf'],
+        children: ['about.txt', 'experience.txt', 'projects', 'skills.txt', 'contact.txt', 'cv.pdf'],
       },
       '/home/hermann/about.txt':   { type: 'file', content: this.about },
+      '/home/hermann/experience.txt': {
+        type: 'file',
+        content: this.locales[this.lang].experience
+          .map(e => `${e.when}\n${e.role}, ${e.org}\n${e.what}`).join('\n\n'),
+      },
       '/home/hermann/skills.txt':  { type: 'file', content: this.skills },
       '/home/hermann/contact.txt': { type: 'file', content: this.contact },
       '/home/hermann/cv.pdf':      { type: 'file', content: '__CV__' },
@@ -253,6 +354,7 @@ Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fa
           `# ${p.name}`,
           '',
           p.description,
+          ...(p.solved ? ['', `${this.locales[this.lang].msg.solved} ${p.solved}`] : []),
           '',
           `Stack: ${p.stack.join(' · ')}`,
           p.url ? `URL:   ${p.url}` : '',
@@ -262,5 +364,5 @@ Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fa
   },
 };
 
-/* Boot with English */
-DATA.setLang('en');
+/* Boot in the visitor's own language, English unless the browser says German */
+DATA.setLang(/^de\b/i.test(navigator.language) ? 'de' : 'en');

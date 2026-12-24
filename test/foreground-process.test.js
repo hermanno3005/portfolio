@@ -123,7 +123,7 @@ describe('while a demo holds the terminal', () => {
 
   it('leaves scrollback links inert', async () => {
     term.run('projects');
-    const link = term.document.querySelector('#output [data-cmd="portfolio"]');
+    const link = term.document.querySelector('#output [data-cmd="chalk"]');
 
     const { release, done } = await startDemo(term);
     const before = term.lines();

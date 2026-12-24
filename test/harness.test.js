@@ -43,9 +43,9 @@ describe('the harness', () => {
       second.run('help');
       expect(second.text()).toContain('Available commands');
 
-      /* Only what was typed into this terminal — newest first. */
+      /* Only what was typed into this terminal — oldest first, as a shell has it. */
       second.run('history');
-      expect(second.lines().slice(-2).map(l => l.trim())).toEqual(['2  history', '1  help']);
+      expect(second.lines().slice(-2).map(l => l.trim())).toEqual(['1  help', '2  history']);
     } finally {
       second.cleanup();
     }
@@ -61,7 +61,7 @@ describe('smoke', () => {
     term.run('help');
 
     expect(term.text()).toContain('Available commands');
-    expect(term.text()).toContain('neofetch');
+    expect(term.text()).toContain('experience');
     expect(term.text()).toContain('Use Tab to autocomplete');
   });
 
@@ -71,7 +71,7 @@ describe('smoke', () => {
 
     expect(term.text()).toContain('Sprache auf Deutsch umgestellt.');
     expect(term.text()).toContain('Verfügbare Befehle');
-    expect(term.text()).toContain('Verzeichnisinhalt anzeigen');
+    expect(term.text()).toContain('Wo ich gearbeitet und studiert habe');
     expect(term.text()).not.toContain('Available commands');
   });
 });

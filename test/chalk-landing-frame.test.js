@@ -54,8 +54,8 @@ async function landing(t = term) {
 const plain = html => html.replace(/<[^>]*>/g, '');
 
 describe('the entry in the project list', () => {
-  it('sits second — after PaceLab, before the portfolio', () => {
-    expect(term.window.eval('DATA.projects').map(p => p.id)).toEqual(['pacelab', 'chalk', 'portfolio']);
+  it('sits second, after PaceLab', () => {
+    expect(term.window.eval('DATA.projects').map(p => p.id)).toEqual(['pacelab', 'chalk']);
   });
 
   it('is described at the matching index of both locales, in plain hyphens', () => {
@@ -98,7 +98,7 @@ describe('the filesystem nodes', () => {
 
     const listing = term.lines().find(l => l.includes('chalk'));
     expect(listing.split(/\s+/).filter(Boolean)).toEqual(
-      ['pacelab*', 'pacelab.md', 'chalk*', 'chalk.md', 'portfolio.md'],
+      ['pacelab*', 'pacelab.md', 'chalk*', 'chalk.md'],
     );
   });
 

@@ -128,7 +128,7 @@ describe('a row', () => {
     expect(parts(row)).toEqual({
       name: 'Chalk',
       stack: 'iOS',
-      line: 'a rep-max out of every entry',
+      line: 'what to load, from every past lift',
     });
   });
 
@@ -156,12 +156,35 @@ describe('a row', () => {
   });
 });
 
-describe('the card is English, whatever the terminal is', () => {
-  it('still reads English after `lang de`', async () => {
-    await term.run('lang de');
-    expect(parts(rows(term)[1]).line).toBe('a rep-max out of every entry');
-    expect([...term.card().querySelectorAll('.mc-label')].map(el => el.textContent.trim()))
-      .toContain('$ projects');
+describe('the card follows the language', () => {
+  it('reads German after a switch, and English again after another', () => {
+    const button = term.document.getElementById('mc-lang');
+    const shown = () => [
+      term.document.getElementById('mc-role').textContent,
+      parts(rows(term)[1]).line,
+      button.textContent,
+    ].join(' | ');
+    const english = shown();
+
+    term.window.eval("switchLang('de')");
+    expect(shown()).toContain('(ab');
+    expect(shown()).toContain('was an die Stange kommt');
+    expect(button.textContent).toBe('EN');
+
+    term.window.eval("switchLang('en')");
+    expect(shown().replace('DE', '')).toBe(english.replace('DE', ''));
+  });
+});
+
+describe('the contact block', () => {
+  it('shows the address itself, for a phone with no mail app set up', () => {
+    const email = term.document.getElementById('mc-email');
+    expect(email.textContent).toContain('hermannaust00@gmail.com');
+    expect(email.getAttribute('href')).toBe('mailto:hermannaust00@gmail.com');
+  });
+
+  it('does not tell a phone visitor they are getting the lesser version', () => {
+    expect(term.card().textContent).not.toMatch(/desktop/i);
   });
 });
 
@@ -183,16 +206,14 @@ describe('the colours', () => {
 });
 
 describe('the copy', () => {
-  const cardLines = t => t.window.eval('DATA.projects').filter(p => p.cardLine).map(p => p.cardLine);
+  const cardLines = t => Object.values(t.locales()).flatMap(l => l.cardLines);
 
-  /* The card is 390px wide on the phone it is written for, and the line is set
-     at 12.5px — about 39 characters on one line. 42 is that with the slack a
-     descender-light line buys. The failure this exists to catch is somebody
-     pasting the terminal's 59-column sentence in, which wraps four times and
-     turns a scannable row into a paragraph. */
+  /* At 375px a row holds 38 characters at 12.5px. The failure this exists to
+     catch is a longer line, which wraps and turns a scannable row into a
+     paragraph. */
   it('keeps every card line short enough for one line on a phone', () => {
     for (const line of cardLines(term)) {
-      expect(line.length).toBeLessThanOrEqual(42);
+      expect(line.length).toBeLessThanOrEqual(38);
     }
   });
 

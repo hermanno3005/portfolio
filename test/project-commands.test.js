@@ -11,27 +11,42 @@ afterEach(() => {
   term.cleanup();
 });
 
+/* A project with nothing to run. The real list has none left, but the site still
+   supports one, so these ask with a stand-in. */
+const QUIET = {
+  id: 'quiet', name: 'Quiet', description: 'a project with no demo',
+  stack: ['HTML', 'CSS'], url: 'https://example.com/quiet',
+};
+
 describe('a project name typed as a command', () => {
-  it('prints that project\'s block for portfolio', () => {
-    term.run('portfolio');
+  beforeEach(async () => {
+    term.cleanup();
+    term = await mountTerminal({ projects: [
+      { id: 'pacelab', name: 'PaceLab', description: 'x', stack: ['Python', 'SQLite', 'Docker'], runnable: true },
+      QUIET,
+    ] });
+  });
+
+  it('prints that project\'s block', () => {
+    term.run('quiet');
     const text = term.text();
 
-    expect(text).toContain('portfolio');
-    expect(text).toContain('This terminal-style portfolio website');
-    expect(text).toContain('Stack: HTML · CSS · JavaScript');
-    expect(text).toContain('https://github.com/hermanno3005/portfolio');
+    expect(text).toContain('Quiet');
+    expect(text).toContain('a project with no demo');
+    expect(text).toContain('Stack: HTML · CSS');
+    expect(text).toContain('https://example.com/quiet');
   });
 
   it('gives the URL the same clickable markup the projects list gives it', () => {
-    term.run('portfolio');
+    term.run('quiet');
 
     const link = term.document.querySelector('#output [data-url]');
     expect(link).not.toBeNull();
-    expect(link.dataset.url).toBe('https://github.com/hermanno3005/portfolio');
+    expect(link.dataset.url).toBe('https://example.com/quiet');
   });
 
   it('prints only the project asked for', () => {
-    term.run('portfolio');
+    term.run('quiet');
 
     expect(term.text()).not.toContain('PaceLab');
   });
@@ -46,7 +61,7 @@ describe('a project name typed as a command', () => {
   });
 
   it('says nothing about runnability for a project that does not claim it', () => {
-    term.run('portfolio');
+    term.run('quiet');
 
     expect(term.warnings()).toEqual([]);
   });
@@ -54,16 +69,16 @@ describe('a project name typed as a command', () => {
   /* Asked of a project that prints rather than runs: a demo holds the terminal,
      so three runs in a row would be one run and two no-ops — a test that passes
      by comparing nothing to nothing. */
-  it('treats Portfolio and PORTFOLIO exactly as portfolio', () => {
-    term.run('portfolio');
+  it('treats Quiet and QUIET exactly as quiet', () => {
+    term.run('quiet');
     const lower = term.text();
 
     term.run('clear');
-    term.run('Portfolio');
+    term.run('Quiet');
     const title = term.text();
 
     term.run('clear');
-    term.run('PORTFOLIO');
+    term.run('QUIET');
     const upper = term.text();
 
     /* Only the echoed command line differs — drop it and compare the output. */
@@ -128,7 +143,6 @@ describe('tab completion', () => {
     const text = term.text();
 
     expect(text).toContain('pacelab');
-    expect(text).toContain('portfolio');
     expect(text).toContain('projects');
     expect(text).toContain('pwd');
   });
@@ -187,7 +201,7 @@ describe('a project id colliding with any command, wherever it is defined', () =
      overwrite them — the silent shadowing the loud check exists to prevent. */
   const BUILT_INS = [
     'help', 'whoami', 'about', 'pwd', 'ls', 'cd', 'cat', 'open', 'projects',
-    'skills', 'contact', 'clear', 'echo', 'history', 'uname', 'neofetch',
+    'skills', 'contact', 'experience', 'cv', 'clear', 'echo', 'history', 'uname', 'neofetch',
     'lang', 'sudo',
   ];
 
@@ -226,15 +240,13 @@ describe('a project id colliding with any command, wherever it is defined', () =
 describe('registration across a language switch', () => {
   it('still resolves the project ids, with the descriptions of the active language', () => {
     term.run('lang de');
-    term.run('portfolio');
-
-    expect(term.text()).toContain('Diese terminal-basierte Portfolio-Website');
+    term.run('cat projects/chalk.md');
+    expect(term.text()).toContain('iOS-App fürs Krafttraining');
 
     term.run('clear');
     term.run('lang en');
-    term.run('portfolio');
-
-    expect(term.text()).toContain('This terminal-style portfolio website');
+    term.run('cat projects/chalk.md');
+    expect(term.text()).toContain('iOS strength tracker');
   });
 
   it('registers each id exactly once, however often the language changes', () => {

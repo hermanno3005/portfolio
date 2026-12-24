@@ -34,11 +34,18 @@ function nameLine(term, name) {
   return term.lines().find(l => l.trim().startsWith(name));
 }
 
+/* A project with nothing to run. The real list has none left, but the site still
+   supports one, so these ask with a stand-in. */
+const QUIET = {
+  id: 'quiet', name: 'Quiet', description: 'a project with no demo',
+  stack: ['HTML', 'CSS'], url: 'https://example.com/quiet',
+};
+
 describe('project names in the projects list', () => {
   it('are green, bold and underlined', () => {
     term.run('projects');
 
-    for (const name of ['PaceLab', 'portfolio']) {
+    for (const name of ['PaceLab', 'Chalk']) {
       const el = nameEl(term, name);
       expect(el, `no clickable name for ${name}`).toBeDefined();
       expect([...el.classList]).toEqual(expect.arrayContaining(['green', 'bold', 'run-link']));
@@ -49,7 +56,7 @@ describe('project names in the projects list', () => {
     term.run('lang de');
     term.run('projects');
 
-    for (const name of ['PaceLab', 'portfolio']) {
+    for (const name of ['PaceLab', 'Chalk']) {
       const el = nameEl(term, name);
       expect(el, `no clickable name for ${name}`).toBeDefined();
       expect([...el.classList]).toEqual(expect.arrayContaining(['green', 'bold', 'run-link']));
@@ -60,7 +67,7 @@ describe('project names in the projects list', () => {
     term.run('projects');
 
     expect(nameEl(term, 'PaceLab').dataset.cmd).toBe('pacelab');
-    expect(nameEl(term, 'portfolio').dataset.cmd).toBe('portfolio');
+    expect(nameEl(term, 'Chalk').dataset.cmd).toBe('chalk');
   });
 
   it('are not dressed as URL links', () => {
@@ -100,26 +107,30 @@ describe('the runnable marker', () => {
     expect(term.lines().some(l => l.includes('$ pacelab'))).toBe(true);
   });
 
-  it('is absent from a project that does not claim to run', () => {
-    term.run('projects');
+  it('is absent from a project that does not claim to run', async () => {
+    const t = await mountTerminal({ projects: [QUIET] });
+    t.run('projects');
 
-    expect(nameLine(term, 'portfolio').trim()).toBe('portfolio');
+    expect(nameLine(t, 'Quiet').trim()).toBe('Quiet');
+    t.cleanup();
   });
 });
 
 describe('clicking a project name', () => {
-  it('runs that project and echoes the command into scrollback', () => {
-    term.run('projects');
-    term.run('clear');
-    term.run('projects');
+  it('runs that project and echoes the command into scrollback', async () => {
+    const t = await mountTerminal({ projects: [QUIET] });
+    t.run('projects');
+    t.run('clear');
+    t.run('projects');
 
-    term.click(nameEl(term, 'portfolio'));
-    const lines = term.lines();
+    t.click(nameEl(t, 'Quiet'));
+    const lines = t.lines();
 
     /* The echo carries the prompt, so it is unmistakably a command that ran. */
-    const echo = lines.findIndex(l => l.includes('$ portfolio'));
+    const echo = lines.findIndex(l => l.includes('$ quiet'));
     expect(echo).toBeGreaterThan(-1);
-    expect(lines.slice(echo).join('\n')).toContain('This terminal-style portfolio website');
+    expect(lines.slice(echo).join('\n')).toContain('a project with no demo');
+    t.cleanup();
   });
 });
 

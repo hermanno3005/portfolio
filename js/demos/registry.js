@@ -42,15 +42,14 @@ function regDemo(id, demo) { DEMOS[id] = demo; }
 /* The repo URL is read from the project data rather than written out again in
    a demo — `project <id>` already prints it from there, from the same entry
    whose `runnable` flag is why the demo can be reached at all. Escaped and
-   emitted as the site's own `data-url` span, so the delegated click handler
+   emitted as the site's own `data-url` link, so the delegated click handler
    opens it in a new tab exactly as it does everywhere else. Absent from the
    data, the line is simply not drawn: a link to nowhere is worse than no
    link. */
 function demoRepoLine(id) {
   const url = DATA.projects.find(p => p.id === id)?.url;
   if (!url) return '';
-  const shown = Term.escHtml(url.replace(/^https?:\/\//, ''));
-  return `<div><span class="link" data-url="${Term.escHtml(url)}">${shown}</span></div>`;
+  return `<div>${urlLink(url, url.replace(/^https?:\/\//, ''))}</div>`;
 }
 
 /* A demo's caption: the drawing above it is `aria-hidden`, and this is its text
