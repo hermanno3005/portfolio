@@ -9,19 +9,20 @@ const DATA = {
   locales: {
     en: {
       about: `Hermann Aust
-Automotive Engineer · Software-Based Solutions
+Intelligent Manufacturing Engineer (from 01/2027)
 
 Dipl.-Ing. in Mechanical Engineering — Automotive Engineering, TU Dresden.
-Passionate about bridging the gap between automotive engineering and software, working towards safer autonomous driving.
-Currently working in OEM projects: prototype development, CAN bus analysis, and Python-based tooling.`,
+From January 2027 at ESMC, the European Semiconductor Manufacturing Company in Dresden, starting with a one-year traineeship at TSMC in Taiwan.
+Before that: vehicle integration at Bertrandt, and Python tooling for CAN bus and vehicle sensor data at FSD Fahrzeugsystemdaten.`,
 
       skills: `Languages & Tools
 ─────────────────────────────────────────────────────
-  OEM-Tools     E-SYS · EDIABAS · SWL · INPA · SWHRL · ZEDIS
-  Languages     Python · MATLAB
-  Embedded      CAN / LIN / FlexRay · Vector Tools
+  Languages     Python
+  Data          Data analysis · Signal processing
   Dev Workflows Git · Docker · CI/CD
-  Other         Signal processing · Data analysis
+  Embedded      CAN / LIN / FlexRay · Vector Tools
+  OEM-Tools     E-SYS · EDIABAS · SWL · INPA · SWHRL · ZEDIS
+  Also used     AWS · Linux · ROS · Selenium
 
 ─────────────────────────────────────────────────────`,
 
@@ -39,11 +40,6 @@ Currently working in OEM projects: prototype development, CAN bus analysis, and 
         'Python pipeline that strips weather and terrain out of my running data to show the fitness trend underneath - built on the intervals.icu and Open-Meteo APIs.',
         'iOS strength tracker that reads a rep-max out of every entry and keeps the strength curve up to date, so I know what to load at the rack - everything stays on the phone.',
         'This terminal-style portfolio website - Ghostty-themed, vanilla JS, hosted on Cloudflare.',
-        /* TODO: verify wording — and replace the em-dashes with plain hyphens, as the
-           active entries above do — then uncomment together with the projects below.
-        'Self-hosted home server on a Raspberry Pi — Docker stack with Home Assistant, Matter server and OpenThread Border Router for a Matter-over-Thread smart home.',
-        'Claude-powered personal training coach with access to my full workout history via the COROS API.',
-        'Data logger based on the HUAdapter Gen 2 for evaluating automated driving functions — built as my Diplomarbeit at TU Dresden.', */
       ],
       /* Printed under the projects list — the only place the site advertises that
          projects run. Markup, like `help` above: the `*` must be warm to be found.
@@ -58,7 +54,7 @@ Currently working in OEM projects: prototype development, CAN bus analysis, and 
       demoSkipHint:  'press esc to skip',
       demoTooNarrow: 'terminal too narrow for the animation — widen the window and run {cmd} again',
 
-      neofetchRole: 'Automotive Engineer · Software',
+      neofetchRole: 'Intelligent Manufacturing Engineer (from 01/2027)',
       welcome: "Hey, nice to meet you.\nI'm Hermann, have fun looking around.",
       helpHint: "Type 'help' to see available commands.",
 
@@ -83,19 +79,20 @@ Currently working in OEM projects: prototype development, CAN bus analysis, and 
 
     de: {
       about: `Hermann Aust
-Automotive Ingenieur · Softwarebasierte Lösungen
+Intelligent Manufacturing Engineer (ab 01/2027)
 
 Diplom-Ingenieur Maschinenbau — Vertiefung Fahrzeugtechnik, TU Dresden.
-Mit Leidenschaft dabei, die Lücke zwischen Fahrzeugtechnik und Software zu schließen — für sichereres autonomes Fahren.
-Derzeit in OEM-Projekten tätig: Prototypenentwicklung, CAN-Bus-Analyse und Python-Tooling.`,
+Ab Januar 2027 bei ESMC, der European Semiconductor Manufacturing Company in Dresden, zum Einstieg mit einem einjährigen Traineeship bei TSMC in Taiwan.
+Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fahrzeugsensordaten bei FSD Fahrzeugsystemdaten.`,
 
       skills: `Sprachen & Werkzeuge
 ─────────────────────────────────────────────────────
-  OEM-Tools     E-SYS · EDIABAS · SWL · INPA · SWHRL · ZEDIS
-  Sprachen      Python · MATLAB
-  Embedded      CAN / LIN / FlexRay · Vector-Tools
+  Sprachen      Python
+  Daten         Datenanalyse · Signalverarbeitung
   Dev-Workflows Git · Docker · CI/CD
-  Sonstiges     Signalverarbeitung · Datenanalyse
+  Embedded      CAN / LIN / FlexRay · Vector-Tools
+  OEM-Tools     E-SYS · EDIABAS · SWL · INPA · SWHRL · ZEDIS
+  Außerdem      AWS · Linux · ROS · Selenium
 
 ─────────────────────────────────────────────────────`,
 
@@ -113,11 +110,6 @@ Derzeit in OEM-Projekten tätig: Prototypenentwicklung, CAN-Bus-Analyse und Pyth
         'Python-Pipeline, die Wetter und Topografie aus meinen Laufdaten herausrechnet und den Fitness-Trend darunter sichtbar macht - auf Basis der APIs von intervals.icu und Open-Meteo.',
         'iOS-App fürs Krafttraining, die aus jedem Eintrag ein Rep-Max liest und die Kraftkurve aktuell hält, damit ich weiß, was an der Stange liegen muss - alles bleibt auf dem Gerät.',
         'Diese terminal-basierte Portfolio-Website - Ghostty-Design, reines JavaScript, gehostet auf Cloudflare.',
-        /* TODO: verify wording — and replace the em-dashes with plain hyphens, as the
-           active entries above do — then uncomment together with the projects below.
-        'Selbst gehosteter Home-Server auf einem Raspberry Pi — Docker-Stack mit Home Assistant, Matter-Server und OpenThread Border Router für ein Matter-over-Thread Smart Home.',
-        'Claude-basierter Personal-Trainer mit Zugriff auf meine komplette Trainingshistorie über die COROS-API.',
-        'Datenlogger auf Basis des HUAdapter Gen 2 zur Bewertung automatisierter Fahrfunktionen — entstanden als Diplomarbeit an der TU Dresden.', */
       ],
 
       /* See the English note above. */
@@ -127,7 +119,7 @@ Derzeit in OEM-Projekten tätig: Prototypenentwicklung, CAN-Bus-Analyse und Pyth
       demoSkipHint:  'esc zum Überspringen',
       demoTooNarrow: 'Terminal zu schmal für die Animation — Fenster verbreitern und {cmd} erneut ausführen',
 
-      neofetchRole: 'Automotive Ingenieur · Software',
+      neofetchRole: 'Intelligent Manufacturing Engineer (ab 01/2027)',
       welcome: "Hey, schön dich kennenzulernen.\nIch bin Hermann, viel Spaß beim Stöbern.",
       helpHint: "Tippe 'help' für eine Übersicht der Befehle.",
 
@@ -187,26 +179,6 @@ Derzeit in OEM-Projekten tätig: Prototypenentwicklung, CAN-Bus-Analyse und Pyth
       stack: ['HTML', 'CSS', 'JavaScript'],
       url: 'https://github.com/hermanno3005/portfolio',
     },
-    /* TODO: verify descriptions/stacks, then uncomment together with the
-       projectDescriptions entries in BOTH locales above (order must match).
-    {
-      id: 'hermipi',
-      name: 'HermiPi — Home Server',
-      description: 'self-hosted smart home stack',
-      stack: ['Linux', 'Docker', 'Home Assistant', 'Matter / Thread'],
-    },
-    {
-      id: 'ai-coach',
-      name: 'Personal AI Coach',
-      description: 'Claude-powered training coach',
-      stack: ['Python', 'n8n', 'Claude API', 'COROS API'],
-    },
-    {
-      id: 'datalogger',
-      name: 'Vehicle Data Logger',
-      description: 'Diplomarbeit',
-      stack: ['Python', 'GNSS / IMU', 'ROS'],
-    }, */
   ],
 
   links: {
