@@ -44,7 +44,7 @@ describe('projects', () => {
     term.run('projects');
 
     expect(term.text()).toContain('Python-Pipeline, die Wetter und Topografie aus meinen Laufdaten');
-    expect(term.text()).toContain('iOS-App fürs Krafttraining');
+    expect(term.text()).toContain('TypeScript-Web-App fürs Krafttraining');
     expect(term.text()).not.toContain('Python pipeline that strips weather');
 
     term.run('clear');
@@ -52,7 +52,7 @@ describe('projects', () => {
     term.run('projects');
 
     expect(term.text()).toContain('Python pipeline that strips weather');
-    expect(term.text()).toContain('iOS strength tracker');
+    expect(term.text()).toContain('TypeScript web app for strength training');
     expect(term.text()).not.toContain('Python-Pipeline, die Wetter');
   });
 

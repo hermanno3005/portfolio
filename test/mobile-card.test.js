@@ -107,8 +107,8 @@ describe('a row', () => {
   /* The whole text, so an explanation creeping back in fails here: what a
      project does is for GitHub to say. */
   it('reads name and stack, and explains nothing', () => {
-    expect(parts(row)).toEqual({ name: 'Chalk', stack: 'iOS' });
-    expect(row.textContent.replace(/\s+/g, ' ').trim()).toBe('Chalk iOS ›');
+    expect(parts(row)).toEqual({ name: 'Chalk', stack: 'TypeScript · Web App' });
+    expect(row.textContent.replace(/\s+/g, ' ').trim()).toBe('Chalk TypeScript · Web App ›');
   });
 
   it('joins a multi-part stack the way the terminal does', () => {
