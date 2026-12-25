@@ -70,7 +70,7 @@ describe('the entry in the project list', () => {
     expect(term.locales().de.projectDescriptions[1]).toContain('Kraftkurve');
   });
 
-  it('is listed with its demo, an iOS stack and the repo, in both locales', () => {
+  it('is listed with its demo, its stack and the repo, in both locales', () => {
     for (const lang of ['en', 'de']) {
       term.run('clear');
       term.run(`lang ${lang}`);
@@ -82,9 +82,7 @@ describe('the entry in the project list', () => {
       expect(name, `no demo for Chalk in ${lang}`).toBeDefined();
       expect(name.textContent).toBe('demo');
 
-      /* One item that is true beats three that are inferred: an iOS app already
-         says Swift. */
-      expect(term.lines(), lang).toContain('Chalk  iOS');
+      expect(term.lines(), lang).toContain('Chalk  TypeScript · Web App');
       expect(text, lang).toContain('github.com/hermanno3005/Chalk');
     }
   });
@@ -107,7 +105,7 @@ describe('the filesystem nodes', () => {
 
     expect(text).toContain('# Chalk');
     expect(text).toContain(term.window.eval('DATA.projects')[1].description);
-    expect(text).toContain('Stack: iOS');
+    expect(text).toContain('Stack: TypeScript · Web App');
     expect(text).toContain('URL:   https://github.com/hermanno3005/Chalk');
   });
 

@@ -34,7 +34,7 @@ LinkedIn   https://www.linkedin.com/in/hermann-aust/`,
 
       projectDescriptions: [
         'Python pipeline that strips weather and terrain out of my running data to show the fitness trend underneath - built on the intervals.icu and Open-Meteo APIs.',
-        'iOS strength tracker that reads a rep-max out of every entry and keeps the strength curve up to date, so I know what to load at the rack - everything stays on the phone.',
+        'TypeScript web app for strength training that reads a rep-max out of every entry and keeps the strength curve up to date, so I know what to load at the rack - it logs offline and syncs across devices.',
       ],
       /* What was hard about each one - same order as the descriptions. */
       projectSolved: [
@@ -112,7 +112,7 @@ LinkedIn   https://www.linkedin.com/in/hermann-aust/`,
 
       projectDescriptions: [
         'Python-Pipeline, die Wetter und Topografie aus meinen Laufdaten herausrechnet und den Fitness-Trend darunter sichtbar macht - auf Basis der APIs von intervals.icu und Open-Meteo.',
-        'iOS-App fürs Krafttraining, die aus jedem Eintrag ein Rep-Max liest und die Kraftkurve aktuell hält, damit ich weiß, was an der Stange liegen muss - alles bleibt auf dem Gerät.',
+        'TypeScript-Web-App fürs Krafttraining, die aus jedem Eintrag ein Rep-Max liest und die Kraftkurve aktuell hält, damit ich weiß, was an der Stange liegen muss - speichert auch offline und synchronisiert zwischen Geräten.',
       ],
       projectSolved: [
         'verlorene Form von Sommerhitze zu unterscheiden. Jeder Lauf bekommt dieselbe Korrektur, so bleibt eine ganze Saison vergleichbar.',
@@ -180,9 +180,7 @@ LinkedIn   https://www.linkedin.com/in/hermann-aust/`,
       id: 'chalk',
       name: 'Chalk',
       description: 'strength records, read as a curve',
-      /* One item that is true beats three that are inferred: an iOS app already
-         says Swift. */
-      stack: ['iOS'],
+      stack: ['TypeScript', 'Web App'],
       url: 'https://github.com/hermanno3005/Chalk',
       runnable: true,
     },

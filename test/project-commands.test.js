@@ -238,12 +238,12 @@ describe('registration across a language switch', () => {
   it('still resolves the project ids, with the descriptions of the active language', () => {
     term.run('lang de');
     term.run('cat projects/chalk.md');
-    expect(term.text()).toContain('iOS-App fürs Krafttraining');
+    expect(term.text()).toContain('TypeScript-Web-App fürs Krafttraining');
 
     term.run('clear');
     term.run('lang en');
     term.run('cat projects/chalk.md');
-    expect(term.text()).toContain('iOS strength tracker');
+    expect(term.text()).toContain('TypeScript web app for strength training');
   });
 
   it('registers each id exactly once, however often the language changes', () => {

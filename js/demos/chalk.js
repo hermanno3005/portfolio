@@ -9,7 +9,7 @@
    because on most paths there was none. The three beats are the second half,
    further down, and they end on this frame element for element.
 
-   Chalk is an iOS strength-training app. It logs one *entry* — `reps × weight`
+   Chalk is a strength-training web app. It logs one *entry* — `reps × weight`
    — and derives twelve *rep-maxes* from every entry ever logged, drawn as a
    *strength curve* over a fixed 1–12 rep axis with the Epley *ghost curve*
    behind it. That vocabulary is binding: never PR, personal record, set,
