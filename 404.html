@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 · Hermann Aust</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#101010" />
+  <!-- Served for any address, however deep, so every path here starts at the root. -->
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preload" href="/assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .dot { pointer-events: none; }
+    #terminal { overflow-wrap: anywhere; }
+    h1 { font-size: 1em; font-weight: 400; }
+    #back { display: inline-block; margin-top: 1.4em; padding: 4px 0; color: var(--green); text-underline-offset: 3px; }
+
+    /* A phone gets the card on the front page; here the terminal fills the screen. */
+    @media (max-width: 900px) and (pointer: coarse) {
+      #window { display: flex !important; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+      #window-legal { display: flex !important; }
+      #terminal { padding: 2px 20px 44px; }
+      #back { padding: 12px 0; }
+    }
+  </style>
+</head>
+<body>
+  <main id="window">
+    <div id="titlebar" aria-hidden="true">
+      <div id="traffic-lights"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+      <span id="window-title">~</span>
+    </div>
+    <div id="terminal">
+      <p>hermann@portfolio ~ % cd <span class="path">/404</span></p>
+      <h1>cd: <span id="reason">No such file or directory</span>: <span class="path">/404</span></h1>
+      <a id="back" href="/">Back to the portfolio</a>
+    </div>
+  </main>
+
+  <footer class="legal-links" id="window-legal">
+    <a id="imprint" href="/impressum.html">Legal notice</a>
+    <a id="privacy" href="/datenschutz.html#en">Privacy</a>
+  </footer>
+
+  <script>
+    for (const el of document.querySelectorAll('.path')) el.textContent = location.pathname;
+
+    if (/^de\b/i.test(navigator.language)) {
+      const set = (id, text) => { document.getElementById(id).textContent = text; };
+      document.documentElement.lang = 'de';
+      set('reason', 'Datei oder Verzeichnis nicht gefunden');
+      set('back', 'Zum Portfolio');
+      set('imprint', 'Impressum');
+      set('privacy', 'Datenschutz');
+      document.getElementById('privacy').href = '/datenschutz.html';
+    }
+  </script>
+</body>
+</html>
