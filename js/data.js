@@ -41,12 +41,6 @@ LinkedIn   https://www.linkedin.com/in/hermann-aust/`,
         'telling lost fitness from summer heat. Every run gets the same correction, so a whole season stays comparable.',
         'getting more out of one lift. A best at 5 reps also proves 1 to 4, so a single entry can move several points of the curve.',
       ],
-      /* What puts a project on the phone card, and its copy there: one short
-         line for a 375px phone. No line, no row. */
-      cardLines: [
-        'running pace minus hills and heat',
-        'what to load, from every past lift',
-      ],
       /* Runner chrome — printed by the foreground-process runner, not by any
          demo, so that no demo has to re-implement (or forget) it. `{cmd}` is
          filled in with the command the visitor typed. */
@@ -123,10 +117,6 @@ LinkedIn   https://www.linkedin.com/in/hermann-aust/`,
       projectSolved: [
         'verlorene Form von Sommerhitze zu unterscheiden. Jeder Lauf bekommt dieselbe Korrektur, so bleibt eine ganze Saison vergleichbar.',
         'mehr aus einem Eintrag herauszuholen. Ein Bestwert bei 5 Wiederholungen belegt auch 1 bis 4, so kann er mehrere Punkte der Kurve verschieben.',
-      ],
-      cardLines: [
-        'Lauftempo ohne Berge und Hitze',
-        'was an die Stange kommt',
       ],
 
       /* See the English note above. */
@@ -228,7 +218,6 @@ LinkedIn   https://www.linkedin.com/in/hermann-aust/`,
         p.description = l.projectDescriptions[i];
       }
       if (l.projectSolved[i]) p.solved = l.projectSolved[i];
-      if (l.cardLines[i]) p.cardLine = l.cardLines[i];
     });
 
     this._initFs();
