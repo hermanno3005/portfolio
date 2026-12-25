@@ -1,11 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- The ~ from the window's title bar, drawn rather than set in type: a
+       favicon can't load the site's font. The colours are bg and green from style.css. -->
   <rect width="32" height="32" rx="7" fill="#101010"/>
-  <text
-    x="16" y="23"
-    text-anchor="middle"
-    font-family="'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace"
-    font-size="20"
-    font-weight="700"
-    fill="#ffffff"
-  >H</text>
+  <path
+    d="M6.5 18.5c0-3.6 2-5.5 4.6-5.5 4 0 5.8 6 9.8 6 2.6 0 4.6-1.9 4.6-5.5"
+    fill="none"
+    stroke="#90b99f"
+    stroke-width="3.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
 </svg>
