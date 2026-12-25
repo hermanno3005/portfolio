@@ -1,7 +1,7 @@
 /*
- * The `projects` list is the only surface that advertises runnability: names are
- * visibly clickable, runnable ones carry a warm marker, and one tip line says
- * what the marker means. `help`, the boot banner and replay say nothing.
+ * The `projects` list is the only surface that offers a project's demo, as a
+ * plain `demo` button beside the repo. `help`, the first screen and a project's
+ * own block say nothing.
  */
 
 import fs from 'node:fs';
@@ -23,15 +23,9 @@ afterEach(() => {
   term.cleanup();
 });
 
-/** The clickable name span for a project, as printed by `projects`. */
-function nameEl(term, name) {
-  return [...term.document.querySelectorAll('#output [data-cmd]')]
-    .find(el => el.textContent === name);
-}
-
-/** The output line a project's name sits on, marker included. */
-function nameLine(term, name) {
-  return term.lines().find(l => l.trim().startsWith(name));
+/** The demo buttons currently on screen. */
+function demos(term) {
+  return [...term.document.querySelectorAll('#output [data-cmd]')].filter(el => el.textContent === 'demo');
 }
 
 /* A project with nothing to run. The real list has none left, but the site still
@@ -41,159 +35,48 @@ const QUIET = {
   stack: ['HTML', 'CSS'], url: 'https://example.com/quiet',
 };
 
-describe('project names in the projects list', () => {
-  it('are green, bold and underlined', () => {
-    term.run('projects');
+describe('the demo button in the projects list', () => {
+  it('is there for each project that runs, green because it runs something', () => {
+    for (const lang of ['en', 'de']) {
+      term.run(`lang ${lang}`);
+      term.run('clear');
+      term.run('projects');
 
-    for (const name of ['PaceLab', 'Chalk']) {
-      const el = nameEl(term, name);
-      expect(el, `no clickable name for ${name}`).toBeDefined();
-      expect([...el.classList]).toEqual(expect.arrayContaining(['green', 'bold', 'run-link']));
+      expect(demos(term).map(el => el.dataset.cmd), lang).toEqual(['pacelab', 'chalk']);
+      for (const el of demos(term)) expect([...el.classList]).toEqual(['green', 'run-link']);
     }
   });
 
-  it('stay green, bold and underlined in German', () => {
-    term.run('lang de');
+  it('runs the project and echoes the command into scrollback', () => {
     term.run('projects');
+    term.click(demos(term)[0]);
 
-    for (const name of ['PaceLab', 'Chalk']) {
-      const el = nameEl(term, name);
-      expect(el, `no clickable name for ${name}`).toBeDefined();
-      expect([...el.classList]).toEqual(expect.arrayContaining(['green', 'bold', 'run-link']));
-    }
-  });
-
-  it('carry the project id as the command they run', () => {
-    term.run('projects');
-
-    expect(nameEl(term, 'PaceLab').dataset.cmd).toBe('pacelab');
-    expect(nameEl(term, 'Chalk').dataset.cmd).toBe('chalk');
-  });
-
-  it('are not dressed as URL links', () => {
-    term.run('projects');
-
-    expect(nameEl(term, 'PaceLab').dataset.url).toBeUndefined();
-    expect([...nameEl(term, 'PaceLab').classList]).not.toContain('link');
-  });
-});
-
-describe('the runnable marker', () => {
-  it('hangs off PaceLab with no space between', () => {
-    term.run('projects');
-
-    expect(nameLine(term, 'PaceLab').trim()).toBe('PaceLab*');
-  });
-
-  it('is warm, not green, so the eye can find it', () => {
-    term.run('projects');
-
-    const marker = [...term.document.querySelectorAll('#output .heat')]
-      .find(el => el.textContent === '*');
-
-    expect(marker, 'no warm * in the output').toBeDefined();
-    expect([...marker.classList]).not.toContain('green');
-  });
-
-  it('is part of the same tap target as the name', () => {
-    /* The tip sends the visitor hunting for the `*`, so on a tablet the `*` is
-       what they will tap. */
-    term.run('projects');
-    const marker = [...term.document.querySelectorAll('#output .heat')]
-      .find(el => el.textContent === '*');
-
-    term.click(marker);
-
-    expect(term.lines().some(l => l.includes('$ pacelab'))).toBe(true);
+    expect(term.lines().some(l => l.includes('% pacelab'))).toBe(true);
+    expect(term.frame()).not.toBeNull();
   });
 
   it('is absent from a project that does not claim to run', async () => {
     const t = await mountTerminal({ projects: [QUIET] });
     t.run('projects');
 
-    expect(nameLine(t, 'Quiet').trim()).toBe('Quiet');
+    expect(demos(t)).toEqual([]);
+    expect(t.text()).toContain('example.com/quiet');
     t.cleanup();
-  });
-});
-
-describe('clicking a project name', () => {
-  it('runs that project and echoes the command into scrollback', async () => {
-    const t = await mountTerminal({ projects: [QUIET] });
-    t.run('projects');
-    t.run('clear');
-    t.run('projects');
-
-    t.click(nameEl(t, 'Quiet'));
-    const lines = t.lines();
-
-    /* The echo carries the prompt, so it is unmistakably a command that ran. */
-    const echo = lines.findIndex(l => l.includes('$ quiet'));
-    expect(echo).toBeGreaterThan(-1);
-    expect(lines.slice(echo).join('\n')).toContain('a project with no demo');
-    t.cleanup();
-  });
-});
-
-describe('the tip line', () => {
-  it('names the file trick and the runnable trick, in English', () => {
-    term.run('projects');
-    const tip = term.lines().find(l => l.startsWith('Tip:'));
-
-    expect(tip).toBe('Tip:  cat projects/<name>.md · run * projects by name');
-  });
-
-  it('names both tricks in German', () => {
-    term.run('lang de');
-    term.run('projects');
-    const tip = term.lines().find(l => l.startsWith('Tipp:'));
-
-    expect(tip).toBe('Tipp: cat projects/<name>.md · * Projekte per Namen starten');
-  });
-
-  it('never names a specific project', () => {
-    for (const lang of ['en', 'de']) {
-      term.run('clear');
-      term.run(`lang ${lang}`);
-      term.run('projects');
-      const tip = term.lines().find(l => /^Tipp?:/.test(l));
-
-      expect(tip.toLowerCase()).not.toContain('pacelab');
-    }
-  });
-
-  it('lines up with the rule above it', () => {
-    term.run('lang de');
-    term.run('projects');
-    const lines = term.lines();
-
-    const rule = lines.find(l => l.startsWith('─'));
-    const tip = lines.find(l => l.startsWith('Tipp:'));
-
-    /* German is the long one; it may fill the rule but must not overrun it. */
-    expect([...tip].length).toBeLessThanOrEqual([...rule].length);
-  });
-
-  it('comes from the locales, not from the command', () => {
-    expect(read('js/data.js')).toContain('projectsTip');
-    expect(read('js/commands.js')).not.toMatch(/Tipp?:/);
   });
 });
 
 describe('runnability is advertised nowhere else', () => {
   it('is not advertised by a project printing its own block', async () => {
-    /* The tip only prints under the list, so a marker anywhere else is a glyph
-       with nothing to explain it — the exact failure the tip exists to prevent.
-       Asked of a runnable project, since that is the one with something to
-       advertise; this one has no demo, so it falls through to its own block. */
+    /* Marked runnable with no demo registered, so it falls through to its own
+       block: a button there would lead straight back to it. */
     const runnable = await mountTerminal({
       projects: [{ id: 'ghost', name: 'Ghost', description: 'no demo', stack: ['Regret'], runnable: true }],
     });
 
     runnable.run('ghost');
 
-    expect(nameLine(runnable, 'Ghost').trim()).toBe('Ghost');
-    expect(runnable.document.querySelector('#output .heat')).toBeNull();
-    expect(runnable.document.querySelector('#output .run-link')).toBeNull();
+    expect(runnable.text()).toContain('Ghost  Regret');
+    expect(demos(runnable)).toEqual([]);
 
     runnable.cleanup();
   });
@@ -207,15 +90,6 @@ describe('runnability is advertised nowhere else', () => {
       expect(term.text()).not.toContain('*');
     }
   });
-
-  it('is not mentioned in the boot banner or its hint', () => {
-    /* The boot sequence is animated and the harness skips it, so ask the strings
-       it types out — the banner is the one surface nobody can opt out of. */
-    for (const [lang, l] of Object.entries(term.locales())) {
-      expect(l.welcome, lang).not.toContain('*');
-      expect(l.helpHint, lang).not.toContain('*');
-    }
-  });
 });
 
 /* jsdom never applies the stylesheet, so these read the source. That is also the
@@ -225,7 +99,7 @@ describe('the palette', () => {
     const css = read('style.css');
     const root = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')));
 
-    expect(root).toMatch(/--heat:\s*#f0b26b;/);
+    expect(root).toMatch(/--heat:\s*#ffc799;/);
     expect(root).toMatch(/--heat:[^\n]*\/\*[^\n]*\*\//);
   });
 

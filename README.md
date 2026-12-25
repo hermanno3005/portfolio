@@ -1,10 +1,10 @@
 # hermann-aust.com
 
 Terminal-style portfolio — a fake zsh session in the browser, in a
-[Ghostty](https://ghostty.org)-style window. One graphite palette, defined as
-tokens at the top of `style.css`, colours every surface: the window, the
-terminal, the demo charts and the mobile card. Vanilla HTML/CSS/JS, no build
-step, no runtime dependencies, deployed on Cloudflare.
+[Ghostty](https://ghostty.org)-style window, in Ghostty's `vesper` theme. One
+palette, defined as tokens at the top of `style.css`, colours every surface:
+the window, the terminal, the demo charts and the mobile card. Vanilla
+HTML/CSS/JS, no build step, no runtime dependencies, deployed on Cloudflare.
 
 <!-- TODO: add a screenshot
 ![screenshot](assets/screenshot.png) -->
@@ -12,7 +12,7 @@ step, no runtime dependencies, deployed on Cloudflare.
 ## Features
 
 - A first screen that can be clicked through without typing: `experience`,
-  `projects`, `cv`, `contact`
+  `projects`, `cv`, `contact`, `help`
 - Interactive shell underneath: `ls`/`cd`/`cat` over a virtual filesystem, tab
   completion, command history, `neofetch`, a `sudo rm -rf /` easter egg
 - English and German, following the browser's language, with a switch in the

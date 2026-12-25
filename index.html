@@ -32,7 +32,7 @@
         <button type="button" class="dot yellow" id="btn-minimize"   aria-label="Minimize window"></button>
         <button type="button" class="dot green"  id="btn-fullscreen" aria-label="Toggle fullscreen"></button>
       </div>
-      <span id="window-title">hermann@portfolio — zsh</span>
+      <span id="window-title">~</span>
       <!-- Names the language it leads to; filled in by showLangSwitch(). -->
       <button type="button" class="lang-switch" id="lang-switch" lang="de">DE</button>
     </div>
@@ -56,41 +56,41 @@
         <input id="sudo-input" type="password" autocomplete="off" />
       </div>
     </div>
-
-    <!-- German law wants these reachable at all times, so they are part of the
-         window rather than something a visitor has to type for. Labels follow
-         the language: see showLegalLinks(). -->
-    <footer class="legal-links" id="window-legal">
-      <a data-legal="imprint" href="/impressum.html">Impressum</a>
-      <a data-legal="privacy" href="/datenschutz.html">Datenschutz</a>
-    </footer>
   </div>
+
+  <!-- German law wants these reachable at all times, so they stand beside the
+       window rather than being something a visitor has to type for. Labels
+       follow the language: see showLegalLinks(). -->
+  <footer class="legal-links" id="window-legal">
+    <a data-legal="imprint" href="/impressum.html">Impressum</a>
+    <a data-legal="privacy" href="/datenschutz.html">Datenschutz</a>
+  </footer>
 
   <!-- Mobile recruiter card (shown only on touch devices ≤900px, incl. landscape phones; desktop never sees it) -->
   <main id="mobile-card">
     <!-- The terminal window's own title bar, at phone size. The lights are
          decorative: the card has no window to close. -->
     <div class="mc-titlebar">
-      <span aria-hidden="true"><span class="mc-lights"><span></span><span></span><span></span></span>hermann@portfolio — zsh</span>
+      <span aria-hidden="true"><span class="mc-lights"><span></span><span></span><span></span></span>~</span>
       <button type="button" class="lang-switch" id="mc-lang" lang="de">DE</button>
     </div>
     <div class="mc-inner">
-      <div class="mc-prompt">hermann@portfolio:~$ whoami</div>
+      <div class="mc-prompt">hermann@portfolio ~ % whoami</div>
       <h1 class="mc-name" id="mc-name">Hermann Aust</h1>
       <p class="mc-role" id="mc-role">Intelligent Manufacturing Engineer (from 01/2027)</p>
       <p class="mc-bio" id="mc-bio"></p>
 
-      <div class="mc-label">$ <span class="mc-cmd">open cv</span></div>
-      <a class="mc-btn mc-primary" href="assets/CV_Hermann_Aust.pdf" download="Hermann_Aust_CV.pdf">📄 CV — English</a>
-      <a class="mc-btn mc-primary" href="assets/Lebenslauf_Hermann_Aust.pdf" download="Hermann_Aust_Lebenslauf.pdf">📄 Lebenslauf — Deutsch</a>
+      <div class="mc-label">% <span class="mc-cmd">open cv</span></div>
+      <a class="mc-btn mc-primary" href="assets/CV_Hermann_Aust.pdf" download="Hermann_Aust_CV.pdf">CV — English</a>
+      <a class="mc-btn mc-primary" href="assets/Lebenslauf_Hermann_Aust.pdf" download="Hermann_Aust_Lebenslauf.pdf">Lebenslauf — Deutsch</a>
 
-      <!-- $ projects — the label and the rows are both built by initMobileCard()
+      <!-- % projects — the label and the rows are both built by initMobileCard()
            from DATA, so a card with nothing to show has no empty section. It sits
            here, between the CV and the links, so a recruiter reaching for
            LinkedIn scrolls past what was built. -->
       <div id="mc-projects"></div>
 
-      <div class="mc-label">$ <span class="mc-cmd">contact</span></div>
+      <div class="mc-label">% <span class="mc-cmd">contact</span></div>
       <a class="mc-btn" id="mc-linkedin" target="_blank" rel="noopener">→ LinkedIn</a>
       <a class="mc-btn" id="mc-github" target="_blank" rel="noopener">→ GitHub</a>
       <a class="mc-btn" id="mc-email">→ Email</a>

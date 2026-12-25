@@ -344,15 +344,15 @@ describe('the hand-off, which may not be a cut', () => {
 describe('the whole choreography', () => {
   const source = () => fs.readFileSync(path.join(ROOT, 'js', 'demos', 'pacelab.js'), 'utf8');
 
-  it('runs for about eight seconds, in two beats and one breath', async () => {
+  it('runs for under six seconds, in two beats and one breath', async () => {
     const one = term.window.eval('PACELAB_BEAT_ONE');
     const holder = term.document.createElement('div');
     holder.innerHTML = one;
 
     const total = beatLength(holder) + 0.15 + beatLength(await paintedBeat());
 
-    expect(total).toBeGreaterThan(7.5);
-    expect(total).toBeLessThan(8.6);
+    expect(total).toBeGreaterThan(5);
+    expect(total).toBeLessThan(6);
   });
 
   it('holds on the animations, never on a duration written beside them', () => {

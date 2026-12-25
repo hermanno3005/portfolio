@@ -94,8 +94,17 @@ describe('the order the swaps happen in', () => {
       .map(t => animOf(t.parentElement));
 
     /* The second arrives when the first departs, and so on down the walk. */
-    expect(delayOf(groups[1], 'ckIn')).toBe(delayOf(groups[0], 'ckUp'));
-    expect(delayOf(groups[2], 'ckIn')).toBe(delayOf(groups[1], 'ckUp'));
+    expect(delayOf(groups[1], 'ckRollIn')).toBe(delayOf(groups[0], 'ckRollOut'));
+    expect(delayOf(groups[2], 'ckRollIn')).toBe(delayOf(groups[1], 'ckRollOut'));
+  });
+
+  /* Two sentences crossfading in one place are neither of them readable. */
+  it('clears each verdict before the next one arrives', () => {
+    const lines = [...beat.querySelectorAll('svg text')].filter(t => /best/.test(t.textContent)).map(animOf);
+    const gone = style => delayOf(style, 'ckUp') + Number(style.match(/ckUp ([\d.]+)s/)[1]);
+
+    expect(delayOf(lines[1], 'ckIn')).toBeGreaterThanOrEqual(gone(lines[0]) - 1e-6);
+    expect(delayOf(lines[2], 'ckIn')).toBeGreaterThanOrEqual(gone(lines[1]) - 1e-6);
   });
 
   it('answers a tap rather than anticipating it', () => {
@@ -103,7 +112,7 @@ describe('the order the swaps happen in', () => {
     const second = [...beat.querySelectorAll('svg text')]
       .filter(t => Number(t.getAttribute('font-size')) > 40)[1];
 
-    expect(delayOf(animOf(second.parentElement), 'ckIn'))
+    expect(delayOf(animOf(second.parentElement), 'ckRollIn'))
       .toBeGreaterThan(delayOf(animOf(tap), 'ckPop'));
   });
 
@@ -116,8 +125,8 @@ describe('the order the swaps happen in', () => {
 
     for (const style of styles) {
       for (const animation of style.split(/,(?![^(]*\))/)) {
-        if (/\bckUp\b|\bckOut\b/.test(animation)) expect(animation.trim()).toMatch(/forwards$/);
-        if (/\bckIn\b/.test(animation)) expect(animation.trim()).toMatch(/both$/);
+        if (/\bckUp\b|\bckOut\b|\bckRollOut\b/.test(animation)) expect(animation.trim()).toMatch(/forwards$/);
+        if (/\bckIn\b|\bckRollIn\b/.test(animation)) expect(animation.trim()).toMatch(/both$/);
       }
     }
   });

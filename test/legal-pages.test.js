@@ -49,12 +49,12 @@ it('covers the same ground in German and in English', () => {
 });
 
 describe('the links to them', () => {
-  it('sit in the terminal window and on the phone card, in either language', async () => {
+  it('stand below the terminal window and on the phone card, in either language', async () => {
     const term = await mountTerminal();
     const shown = root => [...term.document.querySelectorAll(`${root} [data-legal]`)]
       .map(a => [a.textContent, a.getAttribute('href')]);
 
-    for (const root of ['#window', '#mobile-card']) {
+    for (const root of ['#window-legal', '#mobile-card']) {
       term.window.eval("switchLang('de')");
       expect(shown(root), root).toEqual([['Impressum', '/impressum.html'], ['Datenschutz', '/datenschutz.html']]);
       term.window.eval("switchLang('en')");

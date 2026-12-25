@@ -111,8 +111,9 @@ describe('the number', () => {
     /* The colour is the verdict, so it has to happen *on* the count: same
        duration and same delay as the drum, from the body colour to green. */
     expect(keyframes(beat, 'plHue')).toMatch(/to \{ fill: var\(--green\) \}/);
-    expect(css(beat)).toMatch(/#pl-odo text \{ animation: plHue 1\.5s linear 2\.2s/);
-    expect(css(beat)).toMatch(/#pl-odo\s+\{ animation: plOdo 1\.5s steps\(\d+\) 2\.2s/);
+    const [, hueDur, hueAt] = css(beat).match(/#pl-odo text \{ animation: plHue ([\d.]+s) linear ([\d.]+s)/);
+    const [, odoDur, odoAt] = css(beat).match(/#pl-odo\s+\{ animation: plOdo ([\d.]+s) steps\(\d+\) ([\d.]+s)/);
+    expect([hueDur, hueAt]).toEqual([odoDur, odoAt]);
   });
 });
 
@@ -139,10 +140,9 @@ describe('the chips', () => {
     expect(chip(beat, 'heat').textContent).toContain('+9 s/km');
   });
 
-  it('names heat by its glyph and never calls the model a temperature', () => {
+  it('never calls the model a temperature', () => {
     /* Heat is wet-bulb globe temperature, not the air temperature a visitor
-       reads off a forecast — a thermometer is fine, `30 °C` would be a claim. */
-    expect(chip(beat, 'heat').textContent).toContain('🌡');
+       reads off a forecast: `30 °C` would be a claim. */
     expect(beat.textContent).not.toContain('°C');
   });
 
@@ -219,7 +219,7 @@ describe('the hold', () => {
     finish();
     await done;
 
-    /* The beat is ~4.1s of keyframes. Ending the moment the animations do,
+    /* The beat is ~2.9s of keyframes. Ending the moment the animations do,
        rather than when a constant beside them says so, is the whole reason
        `settle()` exists. */
     expect(Date.now() - started).toBeLessThan(1000);

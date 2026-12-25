@@ -177,11 +177,11 @@ describe('the annotation block', () => {
     frame = await landing();
   });
 
-  it('is PaceLab\'s real output, verbatim', () => {
+  it('is PaceLab\'s real output, minus its emoji', () => {
     const caption = frame.querySelector('.demo-caption').textContent;
 
     expect(caption).toContain('PaceLab · NP 5:14/km (ran 5:26/km)');
-    expect(caption).toContain('grade +2 · 🌡️ heat +9 · 💨 wind +0 s/km (wind not in NP)');
+    expect(caption).toContain('grade +2 · heat +9 · wind +0 s/km (wind not in NP)');
   });
 
   it('does not decorate the pace with a leading ~', () => {

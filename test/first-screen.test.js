@@ -26,28 +26,23 @@ const buttons = t => [...t.document.querySelectorAll('#output button[data-cmd]')
 
 describe('the first screen', () => {
   it('says who this is and where to go, all at once', () => {
-    term.window.eval('printIntro({ greet: true })');
+    term.window.eval('printIntro()');
 
     expect(term.document.querySelector('#output h1').textContent).toBe('Hermann Aust');
     expect(term.text()).toContain('Intelligent Manufacturing Engineer');
     expect(term.text()).toContain('ESMC');
-    expect(buttons(term).map(b => b.dataset.cmd)).toEqual(['experience', 'projects', 'cv', 'contact']);
+    expect(buttons(term).map(b => b.dataset.cmd)).toEqual(['experience', 'projects', 'cv', 'contact', 'help']);
   });
 });
 
 describe('every menu entry', () => {
-  it('is a real button that runs a command which exists, in both languages', () => {
+  it('is a real button that runs a command which exists', () => {
     const known = Object.keys(term.window.eval('COMMANDS'));
-
-    for (const [lang, l] of Object.entries(term.locales())) {
-      for (const [name, , cmd = name] of [...l.introRows, ...l.helpRows]) {
-        expect(known, `${lang}: ${cmd}`).toContain(cmd.split(' ')[0]);
-      }
-    }
+    for (const name of term.window.eval('[...DATA.menu, ...DATA.help]')) expect(known).toContain(name);
 
     term.run('help');
     term.click(buttons(term).find(b => b.textContent === 'skills'));
-    expect(term.lines().some(l => l.endsWith('$ skills'))).toBe(true);
+    expect(term.lines().some(l => l.endsWith('% skills'))).toBe(true);
   });
 });
 
@@ -139,6 +134,17 @@ describe('the keyboard', () => {
   });
 });
 
+describe('the prompt', () => {
+  it('names the directory it is in, and so does the window title', () => {
+    term.run('cd projects');
+    expect(term.prompt()).toBe('hermann@portfolio projects %');
+    expect(term.document.getElementById('window-title').textContent).toBe('projects');
+
+    term.run('cd /');
+    expect(term.prompt()).toBe('hermann@portfolio / %');
+  });
+});
+
 describe('the sudo prompt', () => {
   const key = (init) => term.document.getElementById('sudo-input')
     .dispatchEvent(new term.window.KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
@@ -176,4 +182,17 @@ describe('chart labels', () => {
       expect((lum(name) + 0.05) / (lum('bg') + 0.05), name).toBeGreaterThanOrEqual(4.5);
     }
   });
+});
+
+/* jsdom applies no stylesheet, so this reads it. The switch-off rules are no
+   more specific than the rules they override: anywhere but last, they lose. */
+it('switches motion off at the very end of the stylesheet', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const off = css.lastIndexOf('@media (prefers-reduced-motion: reduce)');
+
+  expect(off).toBeGreaterThan(css.lastIndexOf('@keyframes'));
+  for (const name of ['#cursor', '#window']) {
+    expect(css.slice(off), name).toContain(name);
+    expect(css.slice(off).split('\n}')[1].trim(), 'nothing follows it').toBe('');
+  }
 });

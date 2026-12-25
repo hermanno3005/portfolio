@@ -260,7 +260,7 @@ export async function mountTerminal({ projects, reducedMotion = false, scripts =
       return this.lines().join('\n');
     },
 
-    /** The prompt as currently rendered, e.g. `hermann@portfolio:~$`. */
+    /** The prompt as currently rendered, e.g. `hermann@portfolio ~ %`. */
     prompt() {
       return window.document.getElementById('prompt-display').textContent.trim();
     },

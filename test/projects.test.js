@@ -12,10 +12,10 @@ afterEach(() => {
 });
 
 /* The line a project's name is printed on, so the assertions below can talk
-   about "what comes after PaceLab" rather than about output indices. A runnable
-   project's name carries a trailing `*` — see projects-runnability.test.js. */
+   about "what comes after PaceLab" rather than about output indices. The stack
+   follows the name on the same line. */
 function indexOf(lines, needle) {
-  return lines.findIndex(l => l.trim().replace(/\*$/, '') === needle);
+  return lines.findIndex(l => l.split('  ')[0] === needle);
 }
 
 describe('projects', () => {
@@ -35,8 +35,8 @@ describe('projects', () => {
     const text = term.text();
 
     expect(text).toContain('Python pipeline that strips weather and terrain out of my running data');
-    expect(text).toContain('Stack: Python · SQLite · Docker');
-    expect(text).toContain('https://github.com/hermanno3005/pacelab');
+    expect(text).toContain('PaceLab  Python · SQLite · Docker');
+    expect(text).toContain('github.com/hermanno3005/pacelab');
   });
 
   it('prints the German descriptions after lang de, and the English ones again after lang en', () => {
@@ -68,15 +68,6 @@ describe('projects', () => {
 
     expect(lines[pacelab + 1]).toContain('Python-Pipeline');
     expect(lines[chalk + 1]).toContain('Krafttraining');
-    expect(lines[pacelab + 2]).toContain('Gelöst: verlorene Form');
-    expect(lines[chalk + 2]).toContain('Gelöst: mehr aus einem Eintrag');
-  });
-
-  it('links the source of the site instead of listing it as a project', () => {
-    term.run('projects');
-
-    expect(indexOf(term.lines(), 'portfolio')).toBe(-1);
-    expect(term.document.querySelector('#output [data-url$="/portfolio"]').textContent).toBe('GitHub');
   });
 
   it('shows no em-dash in any project string a visitor reads', () => {
@@ -106,6 +97,7 @@ describe('the projects directory', () => {
     expect(text).toContain('# PaceLab');
     expect(text).toContain('Python pipeline that strips weather');
     expect(text).toContain('Stack: Python · SQLite · Docker');
+    expect(text).toContain('Solved: telling lost fitness from summer heat');
     expect(text).toContain('URL:   https://github.com/hermanno3005/pacelab');
   });
 });

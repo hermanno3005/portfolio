@@ -76,8 +76,8 @@ const PACELAB_NP_D    = pacelabSpline(PACELAB_NP_PTS);
 const PACELAB_GAP_D   = `${PACELAB_OBS_D} L${pacelabSpline([...PACELAB_NP_PTS].reverse()).slice(1)} Z`;
 
 /* Amber is the site's `--heat`, not a colour this file invents. The gradient
-   and filter ids are stable rather than per-paint unique: two runs leave two
-   frames in the scrollback and therefore two copies of these defs, but the
+   id is stable rather than per-paint unique: two runs leave two
+   frames in the scrollback and therefore two copies of it, but the
    copies are identical, so whichever one a reference resolves to draws the
    same thing — and a unique id per call would break the promise that two
    calls produce identical output. */
@@ -86,10 +86,6 @@ const PACELAB_DEFS = `<defs>
       <stop offset="0%" stop-color="var(--heat)" stop-opacity=".30"/>
       <stop offset="100%" stop-color="var(--heat)" stop-opacity=".07"/>
     </linearGradient>
-    <filter id="pl-glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="4" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
   </defs>`;
 
 /* Month labels are numerals — `04 05 06 07 08`. English and German diverge at
@@ -127,7 +123,7 @@ function pacelabSeason(hooks = {}) {
   return `${chrome(pacelabAxes() + PACELAB_LEGEND)}
     <path${gap} d="${PACELAB_GAP_D}" fill="url(#pl-gap)"/>
     <path${obs} d="${PACELAB_OBS_D}" fill="none" stroke="${PACELAB_MUTED}" stroke-width="2"/>
-    <path${np} d="${PACELAB_NP_D}" fill="none" stroke="var(--green)" stroke-width="2.5" filter="url(#pl-glow)"/>
+    <path${np} d="${PACELAB_NP_D}" fill="none" stroke="var(--green)" stroke-width="2.5"/>
     ${PACELAB_OBS_PTS.map((p, i) => `<circle${obsDot(i)} cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${PACELAB_MUTED}"/>`).join('')}
     ${PACELAB_NP_PTS.map((p, i) => `<circle${npDot(i)} cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--green)"/>`).join('')}
     <text${lblObs} x="${PACELAB_LABEL_X}" y="${PACELAB_LABEL_OBS_Y}" fill="${PACELAB_MUTED}" font-size="${PACELAB_LABEL_SIZE}">${mmss(PACELAB_OBSERVED.at(-1))} ran</text>
@@ -157,8 +153,8 @@ const PACELAB_CHART = `<svg viewBox="0 0 ${PACELAB_VIEW_W} ${PACELAB_VIEW_H}" fo
    The repo line under it and the `style` that keeps the caption invisible
    without removing it are `demoCaption`'s, not this file's. */
 const PACELAB_CAPTION = [
-  `<div>🏃 <span class="green bold">PaceLab</span> · NP <span class="cyan">5:14/km</span> <span class="dim">(ran 5:26/km)</span></div>`,
-  `<div class="dim">⛰️ grade <span class="cyan">+2</span> · 🌡️ heat <span class="heat">+9</span> · 💨 wind +0 s/km (wind not in NP)</div>`,
+  `<div><span class="green bold">PaceLab</span> · NP <span class="cyan">5:14/km</span> <span class="dim">(ran 5:26/km)</span></div>`,
+  `<div class="dim">grade <span class="cyan">+2</span> · heat <span class="heat">+9</span> · wind +0 s/km (wind not in NP)</div>`,
 ];
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -238,9 +234,9 @@ const PACELAB_LABEL_SHIFT = (PACELAB_LABEL_LEAD.length + 1) * PACELAB_LABEL_ADVA
    and at accent strength they would compete with the number. */
 const PACELAB_CHIP  = { x: 560, w: 230, h: 34, gap: 44, y0: 76 };
 const PACELAB_CHIPS = [
-  { id: 'grade', glyph: '⛰', label: 'grade', value: '+2 s/km', colour: 'var(--cyan)', fill: 'var(--tint-cyan)', line: 'var(--tint-cyan-line)', in: 0.5, go: 2.1 },
-  { id: 'heat',  glyph: '🌡', label: 'heat',  value: '+9 s/km', colour: 'var(--heat)', fill: 'var(--tint-heat)', line: 'var(--tint-heat-line)', in: 0.8, go: 2.3 },
-  { id: 'wind',  glyph: '💨', label: 'wind',  value: '+0 — not in NP', colour: PACELAB_TICK, fill: 'var(--tint-none)', line: 'var(--tint-none-line)', in: 1.1 },
+  { id: 'grade', label: 'grade', value: '+2 s/km', colour: 'var(--cyan)', fill: 'var(--tint-cyan)', line: 'var(--tint-cyan-line)', in: 0.2, go: 1.5 },
+  { id: 'heat', label: 'heat',  value: '+9 s/km', colour: 'var(--heat)', fill: 'var(--tint-heat)', line: 'var(--tint-heat-line)', in: 0.35, go: 1.65 },
+  { id: 'wind', label: 'wind',  value: '+0 — not in NP', colour: PACELAB_TICK, fill: 'var(--tint-none)', line: 'var(--tint-none-line)', in: 0.5 },
 ];
 
 /* The term that is measured and then left outside, by name: beat two redraws
@@ -264,8 +260,7 @@ function pacelabChip(chip, row, id = `pl-${chip.id}`) {
   const out = !chip.go;
   return `<g${id ? ` id="${id}"` : ''} class="pl-chip">
       <rect x="${PACELAB_CHIP.x}" y="${y}" width="${PACELAB_CHIP.w}" height="${PACELAB_CHIP.h}" rx="4" fill="${chip.fill}" stroke="${chip.line}"${out ? ' stroke-dasharray="3 3"' : ''}/>
-      <text x="${PACELAB_CHIP.x + 18}" y="${y + 23}" font-size="15" fill="${chip.colour}">${chip.glyph}</text>
-      <text x="${PACELAB_CHIP.x + 42}" y="${y + 23}" font-size="14" fill="${out ? PACELAB_TICK : 'var(--dim)'}"${out ? ' text-decoration="line-through"' : ''}>${chip.label}</text>
+      <text x="${PACELAB_CHIP.x + 18}" y="${y + 23}" font-size="14" fill="${out ? PACELAB_TICK : 'var(--dim)'}"${out ? ' text-decoration="line-through"' : ''}>${chip.label}</text>
       <text x="${PACELAB_CHIP.x + PACELAB_CHIP.w - 20}" y="${y + 23}" font-size="${out ? 13 : 15}" fill="${chip.colour}" text-anchor="end"${out ? '' : ' font-weight="700"'}>${chip.value}</text>
     </g>`;
 }
@@ -275,7 +270,7 @@ function pacelabChip(chip, row, id = `pl-${chip.id}`) {
    number rather than by fading out. */
 function pacelabChipCss(chip, row) {
   return `#pl-${chip.id} { transform-origin: ${PACELAB_CHIP.x}px ${pacelabChipY(row) + PACELAB_CHIP.h / 2}px;
-                animation: plChipIn .45s cubic-bezier(.2,.9,.3,1) ${chip.in}s both${chip.go ? `, plChipGo .7s ease-in ${chip.go}s both` : ''}; }`;
+                animation: plChipIn .4s cubic-bezier(.2,.9,.3,1) ${chip.in}s both${chip.go ? `, plChipGo .55s ease-in ${chip.go}s both` : ''}; }`;
 }
 
 const PACELAB_BEAT_ONE = `<svg viewBox="0 0 ${PACELAB_VIEW_W} ${PACELAB_VIEW_H}" font-family="var(--font)" aria-hidden="true"><style>
@@ -291,17 +286,17 @@ const PACELAB_BEAT_ONE = `<svg viewBox="0 0 ${PACELAB_VIEW_W} ${PACELAB_VIEW_H}"
     ${PACELAB_CHIPS.map(pacelabChipCss).join('\n    ')}
     /* the drum and the colour run on one clock, so the number turns green *as*
        it lands and the colour reads as the verdict on the count */
-    #pl-odo      { animation: plOdo 1.5s steps(${PACELAB_ODO.length - 1}) 2.2s both; }
-    #pl-odo text { animation: plHue 1.5s linear 2.2s both; }
+    #pl-odo      { animation: plOdo 1.1s steps(${PACELAB_ODO.length - 1}) 1.6s both; }
+    #pl-odo text { animation: plHue 1.1s linear 1.6s both; }
     /* the term is built, not swapped: PACE stays on screen and slides right by
        exactly the width of the word arriving in front of it */
     #pl-pace       { transform-box: view-box;
-                     animation: plFade .5s ease .15s both,
-                                plShift .55s cubic-bezier(.5,0,.2,1) 3.3s both,
-                                plGreen .55s linear 3.3s both; }
-    #pl-normalized { animation: plFade .45s ease 3.5s both; }
-    #pl-meta       { animation: plFade .6s ease .25s both; }
-    #pl-unit       { animation: plFade .5s ease .15s both; }
+                     animation: plFade .4s ease .1s both,
+                                plShift .45s cubic-bezier(.5,0,.2,1) 2.35s both,
+                                plGreen .45s linear 2.35s both; }
+    #pl-normalized { animation: plFade .4s ease 2.5s both; }
+    #pl-meta       { animation: plFade .4s ease .1s both; }
+    #pl-unit       { animation: plFade .4s ease .1s both; }
   </style>
 
     <text id="pl-meta" x="${PACELAB_BEAT_LEFT}" y="${PACELAB_META_Y}" fill="${PACELAB_TICK}" font-size="11" letter-spacing="2">${PACELAB_META}</text>
@@ -357,8 +352,8 @@ const PACELAB_FLY_TY     = (PACELAB_LABEL_NP_Y - PACELAB_ODO_Y).toFixed(1);
    prototype typed those two out by hand as 1.02s and 1.06s; they are the same
    30ms either side of arrival, and deriving the instant is what stops them
    parting company the next time the flight's duration is touched. */
-const PACELAB_FLY_IN  = 0.15;
-const PACELAB_FLY_DUR = 0.9;
+const PACELAB_FLY_IN  = 0.1;
+const PACELAB_FLY_DUR = 0.75;
 const PACELAB_ARRIVE  = (PACELAB_FLY_IN + PACELAB_FLY_DUR).toFixed(2);
 
 /* The caption comes in last, over the final half-second of the chart settling,
@@ -368,7 +363,7 @@ const PACELAB_ARRIVE  = (PACELAB_FLY_IN + PACELAB_FLY_DUR).toFixed(2);
    opaque, cannot take over before this has played out. It rides in a style
    attribute because the caption is a sibling of the SVG rather than part of it;
    the keyframes are document-wide either way. */
-const PACELAB_CAP_IN = 'animation: plFade .5s ease 3.25s both';
+const PACELAB_CAP_IN = 'animation: plFade .4s ease 2.1s both';
 
 const PACELAB_BEAT_TWO = `<svg viewBox="0 0 ${PACELAB_VIEW_W} ${PACELAB_VIEW_H}" font-family="var(--font)" aria-hidden="true"><style>
     @keyframes plFade    { from { opacity: 0 } to { opacity: 1 } }
@@ -386,11 +381,11 @@ const PACELAB_BEAT_TWO = `<svg viewBox="0 0 ${PACELAB_VIEW_W} ${PACELAB_VIEW_H}"
                             plFadeOut .22s ease ${PACELAB_ARRIVE}s both; }
     /* the number has landed: it is the label now, and August's data point */
     .pl-arrive { animation: plFade .25s ease ${PACELAB_ARRIVE}s both; }
-    #pl-ax     { animation: plFade .5s ease .55s both; }
-    #pl-obs    { animation: plDraw 1s cubic-bezier(.45,0,.35,1) 1.15s both; }
-    #pl-np     { animation: plDraw .95s cubic-bezier(.45,0,.35,1) 2.3s both; }
-    #pl-gap-in { animation: plFade .85s ease 2.45s both; }
-    .pl-lbl-obs { animation: plFade .4s ease 2.15s both; }
+    #pl-ax     { animation: plFade .4s ease .35s both; }
+    #pl-obs    { animation: plDraw .75s cubic-bezier(.45,0,.35,1) .75s both; }
+    #pl-np     { animation: plDraw .75s cubic-bezier(.45,0,.35,1) 1.45s both; }
+    #pl-gap-in { animation: plFade .65s ease 1.55s both; }
+    .pl-lbl-obs { animation: plFade .3s ease 1.4s both; }
     /* one rule and one duration; each dot's own delay rides on the element */
     .pl-dot    { animation: plFade .3s ease both; }
   </style>
@@ -400,11 +395,11 @@ const PACELAB_BEAT_TWO = `<svg viewBox="0 0 ${PACELAB_VIEW_W} ${PACELAB_VIEW_H}"
       gap: ' id="pl-gap-in"',
       obs: ' id="pl-obs" class="pl-draw" pathLength="1"',
       np:  ' id="pl-np" class="pl-draw" pathLength="1"',
-      obsDot: i => ` class="pl-dot" style="animation-delay:${(1.25 + i * 0.2).toFixed(2)}s"`,
+      obsDot: i => ` class="pl-dot" style="animation-delay:${(0.8 + i * 0.15).toFixed(2)}s"`,
       /* August's normalized dot does not fade in with the rest: it flew here */
       npDot: i => i === PACELAB_MONTHS.length - 1
         ? ' class="pl-arrive"'
-        : ` class="pl-dot" style="animation-delay:${(2.4 + i * 0.19).toFixed(2)}s"`,
+        : ` class="pl-dot" style="animation-delay:${(1.5 + i * 0.15).toFixed(2)}s"`,
       lblObs: ' class="pl-lbl-obs"',
       lblNp:  ' class="pl-arrive"',
     })}
@@ -442,7 +437,7 @@ regDemo('pacelab', {
      the runner paints afterwards — which is invisible, because beat two already
      ends on it.
 
-     About 7.9 seconds end to end — 3.95 and 3.75 of keyframes with the breath
+     About 5.6 seconds end to end — 2.9 and 2.5 of keyframes with the breath
      between them. Nobody adds that up anywhere: it is what the two stylesheets
      already say, which is the point.
 
@@ -453,9 +448,9 @@ regDemo('pacelab', {
      animation and has no keyframes to drift from. */
   async play(frame) {
     frame.paint(PACELAB_BEAT_ONE + demoCaption('pacelab', PACELAB_CAPTION, 'opacity:0'));
-    await frame.settle(4100);
+    await frame.settle(3000);
     await frame.sleep(150);
     frame.paint(PACELAB_BEAT_TWO + demoCaption('pacelab', PACELAB_CAPTION, PACELAB_CAP_IN));
-    await frame.settle(4000);
+    await frame.settle(2600);
   },
 });

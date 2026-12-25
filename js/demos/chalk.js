@@ -180,17 +180,6 @@ const CHALK_GRID  = 'var(--chart-grid)';
 const CHALK_TICK  = 'var(--chart-tick)';
 const CHALK_MUTED = 'var(--chart-muted)';
 
-/* The glow the curve carries, matching the one PaceLab's NP line carries. The
-   filter id is stable rather than per-paint unique: two runs leave two frames
-   in the scrollback and therefore two copies of this def, but the copies are
-   identical, so whichever one a reference resolves to draws the same thing. */
-const CHALK_DEFS = `<defs>
-    <filter id="ck-glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="3.5" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  </defs>`;
-
 /* The plot's furniture. The rep counts are numerals and the two words on it are
    the domain's own, so nothing here is translated — the drawing reads the same
    in both languages, exactly as PaceLab's does.
@@ -304,7 +293,7 @@ function chalkStaircase(values, hooks = {}) {
      and clock the draw-in without knowing how the staircase was cut up. `seg` is
      handed the piece, its index and the whole list, because a draw-in clock has
      to know how far along the axis this piece starts. */
-  return `<g fill="none" stroke="var(--green)" stroke-width="2.5" filter="url(#ck-glow)">
+  return `<g fill="none" stroke="var(--green)" stroke-width="2.5">
       ${pieces.map((piece, i) => `<path${seg(piece, i, pieces)}${piece.attrs} d="${piece.d}"/>`).join('\n      ')}
     </g>
     <g stroke="none">${marks.join('')}</g>`;
@@ -357,7 +346,6 @@ const CHALK_COLUMN = `${chalkHeader()}
     ${chalkWasLine()}`;
 
 const CHALK_FRAME = `<svg viewBox="0 0 ${CHALK_VIEW_W} ${CHALK_VIEW_H}" font-family="var(--font)" aria-hidden="true">
-    ${CHALK_DEFS}
     ${CHALK_COLUMN}
     ${chalkChrome()}
     ${chalkGhostCurve()}
@@ -377,7 +365,7 @@ const CHALK_FRAME = `<svg viewBox="0 0 ${CHALK_VIEW_W} ${CHALK_VIEW_H}" font-fam
    dim with the entry as its one cyan span — a callback to the chip it was typed
    into. The repo line under this is `demoCaption`'s, not this file's. */
 const CHALK_CAPTION = [
-  `<div>🏋️ <span class="green bold">Chalk</span> · best for ${CHALK_SEL} reps <span class="heat">${chalkKg(CHALK_BEST[CHALK_SEL - 1])} kg</span> <span class="dim">(was ${chalkKg(CHALK_BEST_BEFORE[CHALK_SEL - 1])} kg)</span></div>`,
+  `<div><span class="green bold">Chalk</span> · best for ${CHALK_SEL} reps <span class="heat">${chalkKg(CHALK_BEST[CHALK_SEL - 1])} kg</span> <span class="dim">(was ${chalkKg(CHALK_BEST_BEFORE[CHALK_SEL - 1])} kg)</span></div>`,
   `<div class="dim">${CHALK_EXERCISE} · entry <span class="cyan">${CHALK_ENTRY.reps} × ${chalkKg(CHALK_ENTRY.weight)} kg</span> · ${CHALK_VERDICT.text}</div>`,
 ];
 
@@ -404,7 +392,7 @@ const CHALK_MIN_COLS = Math.max(...CHALK_CAPTION.map(line => [...line.replace(/<
 /* ══════════════════════════════════════════════════════════════════════════
    The beats
 
-   Three paints, about 9.55 seconds, in PaceLab's technique: one `paint()` per
+   Three paints, about 6.3 seconds, in PaceLab's technique: one `paint()` per
    beat, every motion declared as `@keyframes` inside the painted SVG, and the
    hold is `settle()` — a beat is over when its animations are, and the fallback
    beside each one is the substitute for a browser that cannot say so, never a
@@ -464,26 +452,31 @@ const CHALK_RISER_BELOW = (CHALK_W_AFTER - CHALK_W_BELOW) / (CHALK_W_BEFORE - CH
 const CHALK_RISE_LABEL = `+${chalkKg(CHALK_W_AFTER - CHALK_W_BEFORE)} kg`;
 
 /* The rise is 14 pixels, which is nothing — so it is given a breath before it,
-   a full second of travel, dots that swell to 2.4× on the way, and a label that
+   most of a second of travel, dots that swell to 2.4× on the way, and a label that
    rides up with the plateau. The payoff of the animation must not be a movement
    the visitor can miss. */
-const CHALK_RISE_AT  = 2.3;
-const CHALK_RISE_DUR = 1.0;
+const CHALK_RISE_AT  = 1.55;
+const CHALK_RISE_DUR = 0.8;
 const CHALK_EASE = 'cubic-bezier(.4,0,.2,1)';
 
 /* The curve assembles left to right on a `pathLength` clock, the way PaceLab's
    season draws. */
-const CHALK_DRAW_AT   = 0.8;
-const CHALK_DRAW_DUR  = 1.1;
+const CHALK_DRAW_AT   = 0.4;
+const CHALK_DRAW_DUR  = 0.8;
 const CHALK_RISER_UNITS = 0.12;
-const CHALK_DOTS_AT   = 0.85;
-const CHALK_DOT_STAGGER = 0.085;
+const CHALK_DOTS_AT   = 0.45;
+const CHALK_DOT_STAGGER = 0.062;
+
+/* The window the weights roll through, clear of the lines above and below it,
+   and wide enough for the longest of them with its unit. A roll travels exactly
+   one window, so the number that leaves is out as the next one is in. */
+const CHALK_ROLL = { x: CHALK_COL_X - 10, y: CHALK_READ_Y + 4, w: 320, h: 92 };
 
 /* Every keyframe the beats use, declared in the painted SVG. The still frame
    carries none of this: it is a different paint, and four of the five routes to
    it never see a beat at all.
 
-   The ids and the filter id are stable rather than unique per paint. `Ctrl+C`
+   The ids are stable rather than unique per paint. `Ctrl+C`
    leaves an abandoned frame in the scrollback, so a second run puts a second
    copy of these rules in the document — identical declarations compute to
    identical values, and a CSS animation only restarts when its computed value
@@ -493,6 +486,8 @@ const CHALK_KEYFRAMES = `<style>
     @keyframes ckOut  { from { opacity: 1 } to { opacity: 0 } }
     @keyframes ckIn   { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: translateY(0) } }
     @keyframes ckUp   { from { opacity: 1; transform: translateY(0) } to { opacity: 0; transform: translateY(-10px) } }
+    @keyframes ckRollIn  { from { transform: translateY(${CHALK_ROLL.h}px) } to { transform: translateY(0) } }
+    @keyframes ckRollOut { from { transform: translateY(0) } to { transform: translateY(-${CHALK_ROLL.h}px) } }
     @keyframes ckDraw { to { stroke-dashoffset: 0 } }
     @keyframes ckHeat { from { fill: var(--fg) } to { fill: var(--heat) } }
     @keyframes ckPop  { 0% { opacity: 0; transform: scale(.6) } 35% { opacity: 1; transform: scale(1.15) } 100% { opacity: 0; transform: scale(1) } }
@@ -515,7 +510,6 @@ const CHALK_KEYFRAMES = `<style>
 
 const chalkSvg = inner => `<svg viewBox="0 0 ${CHALK_VIEW_W} ${CHALK_VIEW_H}" font-family="var(--font)" aria-hidden="true">
     ${CHALK_KEYFRAMES}
-    ${CHALK_DEFS}
     ${inner}
   </svg>`;
 
@@ -527,23 +521,26 @@ const chalkSvg = inner => `<svg viewBox="0 0 ${CHALK_VIEW_W} ${CHALK_VIEW_H}" fo
    has nothing to say, and drawing it early would be a caption pretending to be
    a reading. */
 const CHALK_BEAT_ONE = chalkSvg(`
-    ${chalkHeader('ckFade .5s ease .1s both')}
+    ${chalkHeader('ckFade .4s ease .05s both')}
     ${chalkBig(String(CHALK_SEL), 'reps', 'var(--fg)', {
       origin: `${CHALK_COL_X}px ${CHALK_NUM_Y}px`,
-      anim: 'ckIn .45s ease .3s both, ckFlyReps .55s cubic-bezier(.6,0,.25,1) 1.3s forwards, ckOut .2s ease 1.7s forwards',
+      anim: 'ckIn .35s ease .1s both, ckFlyReps .45s cubic-bezier(.6,0,.25,1) .75s forwards, ckOut .2s ease 1.05s forwards',
     })}
-    ${chalkReadoutLine(CHALK_CHIP, 'ckFade .25s ease 1.75s both')}
-    ${chalkBig(chalkKg(CHALK_TAPS[0]), 'kg', 'var(--fg)', { anim: 'ckIn .45s ease 1.55s both' })}
-    ${chalkVerdictLine(chalkVerdict(CHALK_TAPS[0]), 'ckFade .4s ease 2.05s both')}`);
+    ${chalkReadoutLine(CHALK_CHIP, 'ckFade .2s ease 1.1s both')}
+    ${chalkBig(chalkKg(CHALK_TAPS[0]), 'kg', 'var(--fg)', { anim: 'ckIn .35s ease 1s both' })}
+    ${chalkVerdictLine(chalkVerdict(CHALK_TAPS[0]), 'ckFade .3s ease 1.3s both')}`);
 
 /* ── Beat two — two taps ──────────────────────────────────────────────────
-   One rhythm, repeated: the `+` pops beside the unit, the number swaps a tenth
-   of a second later, and the verdict answers half a tenth after that. It is the
+   One rhythm, repeated: the `+` pops beside the unit, the number rolls over a
+   tenth of a second later, and the verdict answers half a tenth after that. The
+   numbers roll through a window like a counter's and the verdict is gone before
+   its successor arrives, so no two of either are ever read on top of each other. It is the
    verdict changing that makes the point — the sentence is live, computed against
    the rep-max the entry is about to take, and not a caption sitting under a
    number. */
-const chalkTapAt  = i => 0.5 + i * 0.9;
+const chalkTapAt  = i => 0.2 + i * 0.5;
 const chalkSwapAt = i => chalkTapAt(i) + 0.1;
+const CHALK_VERDICT_OUT = 0.12;
 
 /* A `+` popping beside the unit at the instant of a tap. */
 function chalkTap(value, at) {
@@ -557,23 +554,24 @@ function chalkTap(value, at) {
 const CHALK_BEAT_TWO = chalkSvg(`
     ${chalkHeader()}
     ${chalkReadoutLine(CHALK_CHIP)}
-    ${CHALK_TAPS.map((w, i) => chalkBig(chalkKg(w), 'kg', 'var(--fg)', {
+    <clipPath id="ck-roll"><rect x="${CHALK_ROLL.x}" y="${CHALK_ROLL.y}" width="${CHALK_ROLL.w}" height="${CHALK_ROLL.h}"/></clipPath>
+    <g clip-path="url(#ck-roll)">${CHALK_TAPS.map((w, i) => chalkBig(chalkKg(w), 'kg', 'var(--fg)', {
       anim: [
-        i === 0 ? '' : `ckIn .3s ease ${chalkSwapAt(i - 1)}s both`,
-        i === CHALK_TAPS.length - 1 ? '' : `ckUp .25s ease ${chalkSwapAt(i)}s forwards`,
+        i === 0 ? '' : `ckRollIn .3s ${CHALK_EASE} ${chalkSwapAt(i - 1)}s both`,
+        i === CHALK_TAPS.length - 1 ? '' : `ckRollOut .3s ${CHALK_EASE} ${chalkSwapAt(i)}s forwards`,
       ].filter(Boolean).join(', '),
-    })).join('\n    ')}
+    })).join('\n    ')}</g>
     ${CHALK_TAPS.slice(0, -1).map((w, i) => chalkTap(chalkKg(w), chalkTapAt(i))).join('\n    ')}
     ${CHALK_TAPS.map((w, i) => chalkVerdictLine(chalkVerdict(w), [
-      i === 0 ? '' : `ckIn .3s ease ${chalkSwapAt(i - 1) + 0.05}s both`,
-      i === CHALK_TAPS.length - 1 ? '' : `ckUp .25s ease ${chalkSwapAt(i) + 0.05}s forwards`,
+      i === 0 ? '' : `ckIn .25s ease ${chalkSwapAt(i - 1) + 0.05 + CHALK_VERDICT_OUT}s both`,
+      i === CHALK_TAPS.length - 1 ? '' : `ckUp ${CHALK_VERDICT_OUT}s ease ${chalkSwapAt(i) + 0.05}s forwards`,
     ].filter(Boolean).join(', '))).join('\n    ')}`);
 
 /* The hold that closes beat two. Not a keyframe and not a `settle()`: the beat's
    own animations are over, and this is a deliberate breath on the entry as it
    will be saved. The prototype spent a `1ms` dummy keyframe to buy it, which is
    a sleep in a keyframe costume. */
-const CHALK_HOLD = 650;
+const CHALK_HOLD = 450;
 
 /* ── Beat three — Save, into the record ───────────────────────────────────
    The chip slides out and the readout line slides in over it, the number warms
@@ -634,26 +632,26 @@ function chalkDotAnim(n) {
 /* `+5 kg` floats up with the plateau and leaves again: the still frame does not
    carry it, and a label that stayed would be a second thing to read where the
    number and the sentence are already saying it. */
-const CHALK_RISE_LABEL_AT = (CHALK_RISE_AT + CHALK_RISE_DUR + 0.8).toFixed(2);
+const CHALK_RISE_LABEL_AT = (CHALK_RISE_AT + CHALK_RISE_DUR + 0.35).toFixed(2);
 
 const CHALK_BEAT_THREE = chalkSvg(`
     ${chalkHeader()}
-    ${chalkReadoutLine(CHALK_CHIP, 'ckUp .3s ease .2s forwards')}
-    ${chalkReadoutLine(CHALK_READOUT, 'ckIn .35s ease .3s both')}
-    ${chalkBig(chalkKg(CHALK_ENTRY.weight), 'kg', 'var(--fg)', { numAnim: 'ckHeat .6s linear .3s both' })}
+    ${chalkReadoutLine(CHALK_CHIP, 'ckUp .15s ease .1s forwards')}
+    ${chalkReadoutLine(CHALK_READOUT, 'ckIn .3s ease .25s both')}
+    ${chalkBig(chalkKg(CHALK_ENTRY.weight), 'kg', 'var(--fg)', { numAnim: 'ckHeat .45s linear .2s both' })}
     ${chalkVerdictLine(CHALK_VERDICT)}
-    ${chalkWasLine('ckFade .4s ease 3.7s both')}
-    <g style="animation: ckFade .5s ease .3s both">${chalkChrome()}</g>
-    ${chalkGhostCurve('ckFade .7s ease .5s both')}
+    ${chalkWasLine('ckFade .3s ease 2.4s both')}
+    <g style="animation: ckFade .4s ease .15s both">${chalkChrome()}</g>
+    ${chalkGhostCurve('ckFade .5s ease .25s both')}
     ${chalkStaircase(CHALK_BEST_BEFORE, { seg: chalkSegAnim, dot: chalkDotAnim })}
     <text class="ck-vb" x="${chalkF((chalkX(CHALK_RISE_FROM) + chalkX(CHALK_RISE_TO)) / 2)}" y="${chalkF(chalkY(CHALK_W_BEFORE) - 16)}" font-size="13" font-weight="700" fill="var(--heat)" text-anchor="middle"
-      style="animation: ckFade .3s ease ${CHALK_RISE_AT}s both, ckRise ${CHALK_RISE_DUR}s ${CHALK_EASE} ${CHALK_RISE_AT}s both, ckOut .5s ease ${CHALK_RISE_LABEL_AT}s forwards">${CHALK_RISE_LABEL}</text>`);
+      style="animation: ckFade .3s ease ${CHALK_RISE_AT}s both, ckRise ${CHALK_RISE_DUR}s ${CHALK_EASE} ${CHALK_RISE_AT}s both, ckOut .3s ease ${CHALK_RISE_LABEL_AT}s forwards">${CHALK_RISE_LABEL}</text>`);
 
 /* The caption arrives over the last of beat three, which makes its fade the
    closing motion of the beat and therefore the thing `settle()` is still waiting
    on. That is what the frame's fixed height was bought for: the still frame,
    where the caption is simply opaque, cannot take over before this has played. */
-const CHALK_CAP_IN = `animation: ckFade .5s ease ${(CHALK_RISE_AT + CHALK_RISE_DUR + 0.7).toFixed(2)}s both`;
+const CHALK_CAP_IN = `animation: ckFade .4s ease ${(CHALK_RISE_AT + CHALK_RISE_DUR + 0.3).toFixed(2)}s both`;
 
 regDemo('chalk', {
   /* The drawing at most its viewBox height — it scales down with a narrow
@@ -671,7 +669,7 @@ regDemo('chalk', {
      still frame afterwards, which is invisible because beat three already ends
      on it: the same staircase builder draws both, so the seam cannot drift.
 
-     About 9.55 seconds: 2.45, 1.85 plus the hold, and 4.60. Nobody adds that up
+     About 6.3 seconds: 1.6, 1.2 plus the hold, and 3.05. Nobody adds that up
      anywhere — it is what the three stylesheets already say.
 
      `settle()` rather than `sleep()`: a beat is over when its keyframes are, and
@@ -693,13 +691,13 @@ regDemo('chalk', {
      make the interrupt lie about where the visitor stopped. */
   async play(frame) {
     frame.paint(CHALK_BEAT_ONE + demoCaption('chalk', CHALK_CAPTION, 'opacity:0'));
-    await frame.settle(2600);
+    await frame.settle(1700);
 
     frame.paint(CHALK_BEAT_TWO + demoCaption('chalk', CHALK_CAPTION, 'opacity:0'));
-    await frame.settle(2000);
+    await frame.settle(1300);
     await frame.sleep(CHALK_HOLD);
 
     frame.paint(CHALK_BEAT_THREE + demoCaption('chalk', CHALK_CAPTION, CHALK_CAP_IN));
-    await frame.settle(4800);
+    await frame.settle(3150);
   },
 });

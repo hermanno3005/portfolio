@@ -19,48 +19,16 @@ afterEach(() => {
   term.cleanup();
 });
 
-/* The help block prints as a single output element, so read the scrollback as
-   the visitor sees it: one line per line. */
-function screen() {
-  return term.text().split('\n');
-}
-
-/* A row is `  name  · description` — one word, then the separator. That rules
-   out the closing hint line, which also carries a `·`. Matching the row rather
-   than the whole screen is what keeps 'ls' from being found inside 'skills'. */
-function helpRows() {
-  return screen().filter(l => /^ {2}\S+ +· /.test(l));
-}
-
 describe('the help list', () => {
-  it('leaves the plain shell commands out, in either language', () => {
-    for (const [lang, heading] of [['en', 'Available commands'], ['de', 'Verfügbare Befehle']]) {
-      term.run('clear');
-      term.run(`lang ${lang}`);
-      term.run('help');
-
-      /* Without this the test would also pass on a `help` that printed nothing. */
-      expect(term.text(), lang).toContain(heading);
-
-      for (const name of ['echo', 'uname', 'pwd', 'cd', 'cat', 'history', 'clear', 'neofetch']) {
-        expect(helpRows().map(l => l.trim().split(' ')[0]), `${lang} ${name}`).not.toContain(name);
-      }
-    }
-  });
-
-  it('keeps its rows lined up after the edit, in either language', () => {
+  it('is names only, side by side, and the same in either language', () => {
     for (const lang of ['en', 'de']) {
-      term.run('clear');
       term.run(`lang ${lang}`);
+      term.run('clear');
       term.run('help');
 
-      /* The rules bounding the list are fixed-width and independent of row
-         count, and every row's separator sits in one column. */
-      const rules = screen().filter(l => /^─+$/.test(l.trim()));
-      expect(new Set(rules.map(l => l.trim().length)).size, `${lang} rules`).toBe(1);
-
-      const columns = new Set(helpRows().map(l => l.indexOf('·')));
-      expect(columns.size, `${lang} rows`).toBe(1);
+      const names = [...term.document.querySelectorAll('#output [data-cmd]')].map(el => el.textContent);
+      expect(names, lang).toEqual(['whoami', 'experience', 'projects', 'skills', 'cv', 'contact', 'open', 'ls', 'lang']);
+      expect(term.lines().at(-1), lang).toBe(names.join('  '));
     }
   });
 });

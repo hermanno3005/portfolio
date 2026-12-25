@@ -48,7 +48,7 @@ describe('which projects get a row', () => {
 
   it('gives the portfolio no row — nobody wants a link to the page they are on', () => {
     /* Not asserted against the whole card: the prompt at the top of it reads
-       `hermann@portfolio:~$ whoami`, and always has. */
+       `hermann@portfolio ~ % whoami`, and always has. */
     expect(rows(term).map(row => row.getAttribute('href')))
       .not.toContain('https://github.com/hermanno3005/portfolio');
   });
@@ -94,7 +94,7 @@ describe('which projects get a row', () => {
     });
     try {
       expect(rows(t)).toHaveLength(0);
-      expect(t.card().textContent).not.toContain('$ projects');
+      expect(t.card().textContent).not.toContain('% projects');
     } finally {
       t.cleanup();
     }
@@ -107,7 +107,7 @@ describe('where the section sits', () => {
      Nothing else in the suite would catch this section moving. */
   it('sits between the CV block and the links block', () => {
     const labels = [...term.card().querySelectorAll('.mc-label')].map(el => el.textContent.trim());
-    expect(labels).toEqual(['$ open cv', '$ projects', '$ contact']);
+    expect(labels).toEqual(['% open cv', '% projects', '% contact']);
   });
 
   it('keeps the CV downloads and the links themselves', () => {

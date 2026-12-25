@@ -70,7 +70,7 @@ describe('the entry in the project list', () => {
     expect(term.locales().de.projectDescriptions[1]).toContain('Kraftkurve');
   });
 
-  it('is listed with the warm marker, an iOS stack and the repo, in both locales', () => {
+  it('is listed with its demo, an iOS stack and the repo, in both locales', () => {
     for (const lang of ['en', 'de']) {
       term.run('clear');
       term.run(`lang ${lang}`);
@@ -78,15 +78,14 @@ describe('the entry in the project list', () => {
       const text = term.text();
 
       const name = [...term.document.querySelectorAll('#output [data-cmd]')]
-        .find(el => el.textContent === 'Chalk');
-      expect(name, `no clickable Chalk in ${lang}`).toBeDefined();
-      expect(name.dataset.cmd).toBe('chalk');
+        .find(el => el.dataset.cmd === 'chalk');
+      expect(name, `no demo for Chalk in ${lang}`).toBeDefined();
+      expect(name.textContent).toBe('demo');
 
-      expect(term.lines().find(l => l.trim().startsWith('Chalk')).trim(), lang).toBe('Chalk*');
       /* One item that is true beats three that are inferred: an iOS app already
          says Swift. */
-      expect(text, lang).toContain('iOS');
-      expect(text, lang).toContain('https://github.com/hermanno3005/Chalk');
+      expect(term.lines(), lang).toContain('Chalk  iOS');
+      expect(text, lang).toContain('github.com/hermanno3005/Chalk');
     }
   });
 });
@@ -291,7 +290,7 @@ describe('the caption', () => {
     const lines = [...frame.querySelectorAll('.demo-caption > div')];
 
     expect(lines).toHaveLength(3);
-    expect(lines[0].textContent).toBe('🏋️ Chalk · best for 5 reps 125 kg (was 120 kg)');
+    expect(lines[0].textContent).toBe('Chalk · best for 5 reps 125 kg (was 120 kg)');
     expect(lines[1].textContent).toBe('Back Squat · entry 5 × 125 kg · Beats your 5-rep best by 5 kg');
     expect(lines[2].textContent).toContain('github.com/hermanno3005/Chalk');
   });

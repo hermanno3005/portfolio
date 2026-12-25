@@ -20,13 +20,13 @@ describe('the harness', () => {
 
   it('hands over a terminal at the prompt, with the boot sequence not run', () => {
     expect(term.text()).toBe('');
-    expect(term.prompt()).toBe('hermann@portfolio:~$');
+    expect(term.prompt()).toBe('hermann@portfolio ~ %');
   });
 
   it('echoes each command back at the prompt, as the real terminal does', () => {
     term.run('pwd');
 
-    expect(term.lines()[0]).toBe('hermann@portfolio:~$ pwd');
+    expect(term.lines()[0]).toBe('hermann@portfolio ~ % pwd');
   });
 
   it('gives every mount its own state', async () => {
@@ -38,10 +38,10 @@ describe('the harness', () => {
     try {
       /* Language, cwd, output and history all start over. */
       expect(second.text()).toBe('');
-      expect(second.prompt()).toBe('hermann@portfolio:~$');
+      expect(second.prompt()).toBe('hermann@portfolio ~ %');
 
       second.run('help');
-      expect(second.text()).toContain('Available commands');
+      expect(second.text()).toContain('experience');
 
       /* Only what was typed into this terminal — oldest first, as a shell has it. */
       second.run('history');
@@ -51,27 +51,22 @@ describe('the harness', () => {
     }
 
     /* …and the first terminal is untouched by the second. */
-    expect(term.prompt()).toBe('hermann@portfolio:~/projects$');
-    expect(term.text()).toContain('Verfügbare Befehle');
+    expect(term.prompt()).toBe('hermann@portfolio projects %');
+    expect(term.text()).toContain('Sprache auf Deutsch umgestellt.');
   });
 });
 
 describe('smoke', () => {
-  it('runs help and prints the English help block', () => {
+  it('runs help and prints the commands', () => {
     term.run('help');
 
-    expect(term.text()).toContain('Available commands');
-    expect(term.text()).toContain('experience');
-    expect(term.text()).toContain('Use Tab to autocomplete');
+    expect(term.lines().at(-1)).toBe('whoami  experience  projects  skills  cv  contact  open  ls  lang');
   });
 
-  it('runs lang de then help and prints the German help block', () => {
+  it('runs lang de and answers in German', () => {
     term.run('lang de');
-    term.run('help');
 
     expect(term.text()).toContain('Sprache auf Deutsch umgestellt.');
-    expect(term.text()).toContain('Verfügbare Befehle');
-    expect(term.text()).toContain('Wo ich gearbeitet und studiert habe');
-    expect(term.text()).not.toContain('Available commands');
+    expect(term.text()).toContain('zum Einstieg mit einem einjährigen Traineeship');
   });
 });

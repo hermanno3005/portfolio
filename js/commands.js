@@ -24,45 +24,26 @@ function urlLink(url, label = url) {
   return `<a class="link" href="${u}" data-url="${u}" target="_blank" rel="noopener">${Term.escHtml(label)}</a>`;
 }
 
-/* Menu rows, for the first screen and for `help`: one column width for both, so
-   the two line up when they share a screen. */
-const MENU_COL = 12;
-function menuRows(rows) {
-  return rows.map(([name, desc, cmd = name]) =>
-    `  ${cmdButton(cmd, name)}${' '.repeat(MENU_COL - name.length)}<span class="dim">·</span> ${desc}`,
-  ).join('\n');
+/* Command names side by side, the way `ls` prints files. */
+function menuRow(names) {
+  return names.map(name => cmdButton(name, name)).join('  ');
 }
 
 /* ─── The first screen ───
    Who this is and where to go next, readable and clickable without knowing what
    a terminal is. Printed at boot, and again after a language switch. */
-function printIntro({ greet = false } = {}) {
+function printIntro() {
   const l = DATA.locales[DATA.lang];
   const [name, role] = l.about.split('\n');
-  if (greet) {
-    /* Typed out by CSS, so the text is in the page from the first frame and the
-       prompt below it never waits. */
-    Term.printRaw(`<span class="typed" style="--n:${l.welcome.length}">${l.welcome}</span>`, 'green');
-    Term.printRaw('');
-  }
   Term.printRaw(`<h1 class="intro-name">${name}</h1>`);
-  Term.printRaw(role, 'bold');
+  Term.printRaw(role);
   Term.printRaw(l.introLine);
   Term.printRaw('');
-  Term.printRaw(menuRows(l.introRows), 'menu');
-  Term.printRaw('');
-  Term.printRaw(l.helpHint, 'dim');
+  Term.printRaw(menuRow(DATA.menu), 'menu');
 }
 
-/* ─── help ───
-   A menu for a visitor, not an inventory: the shell commands left out of it
-   (cd, cat, pwd, history, clear, neofetch, echo, uname) all still run and still
-   Tab-complete. */
-reg('help', ({ printRaw }) => {
-  const l = DATA.locales[DATA.lang];
-  const rule = `<span class="dim">${'─'.repeat(59)}</span>`;
-  printRaw(`<span class="cyan bold">${l.helpTitle}</span>\n${rule}\n${menuRows(l.helpRows)}\n${rule}\n  ${l.helpFoot}`, 'menu');
-});
+/* ─── help ─── */
+reg('help', ({ printRaw }) => printRaw(menuRow(DATA.help), 'menu'));
 
 /* ─── whoami / about ─── */
 const aboutFn = ({ printText }) => printText(DATA.about);
@@ -71,18 +52,6 @@ reg('about',  aboutFn);
 
 /* ─── pwd ─── */
 reg('pwd', ({ cwd, printText }) => printText(cwd));
-
-/* The `*` marking something runnable — one glyph, one colour, wherever it
-   appears, so the projects tip that explains it there still explains it here.
-   Pass a command to make it a tap target; a directory listing names things
-   rather than offering to run them, so it leaves the marker inert. */
-function runMarker(cmd) {
-  /* The name beside it already runs the same command, so the keyboard and a
-     screen reader get that one and are spared the duplicate. */
-  return cmd
-    ? `<button type="button" class="heat run-link" data-cmd="${cmd}" tabindex="-1" aria-hidden="true">*</button>`
-    : `<span class="heat">*</span>`;
-}
 
 /* A file a real terminal would refuse to print: name the action instead, and
    make it clickable. Green underline runs something, cyan underline goes
@@ -110,8 +79,7 @@ reg('ls', ({ args, cwd, printRaw, resolvePath, fsNode, escHtml }) => {
     const childPath = target + '/' + name;
     const child     = fsNode(childPath);
     const isDir     = child && child.type === 'dir';
-    /* `ls -F` style, but warm rather than dircolors' green — see `runMarker`. */
-    const marker = child && child.exec ? runMarker() : '';
+    const marker = child && child.exec ? '<span class="heat">*</span>' : '';   /* as `ls -F` marks it */
     return `<span class="${isDir ? 'cyan bold' : 'fg'}">${escHtml(name)}${isDir ? '/' : ''}</span>${marker}`;
   });
 
@@ -185,9 +153,8 @@ function openCv(which, printRaw) {
   if (['en', 'english'].includes(which)) return downloadCv('en', printRaw);
   if (['de', 'german', 'deutsch'].includes(which)) return downloadCv('de', printRaw);
 
-  printRaw(`<span class="dim">${msg('chooseCv')}</span>
-  ${cmdButton('open cv en', 'open cv en', 'cyan link')}  <span class="dim">· English</span>
-  ${cmdButton('open cv de', 'open cv de', 'cyan link')}  <span class="dim">· Deutsch</span>`);
+  printRaw([['en', 'English'], ['de', 'Deutsch']]
+    .map(([lang, label]) => cmdButton(`open cv ${lang}`, label, 'cyan link')).join('  '));
 }
 
 reg('cv', ({ args, printRaw }) => openCv((args[0] || '').toLowerCase(), printRaw));
@@ -218,58 +185,37 @@ reg('open', ({ args, printRaw, escHtml }) => {
   const targets = ['github', 'linkedin', 'email', 'cv']
     .map(t => cmdButton(`open ${t}`, t, 'cyan link')).join('  ');
   printRaw(arg ? `<span class="red">${msg('openUnknown', escHtml(arg))}</span>` : `<span class="dim">${msg('openWhat')}</span>`);
-  printRaw(`  ${targets}`);
+  printRaw(targets);
 });
 
 /* ─── experience ─── */
 reg('experience', ({ printRaw, escHtml }) => {
-  const l = DATA.locales[DATA.lang];
-  printRaw(`<span class="cyan bold">${l.experienceTitle}</span>`);
-  l.experience.forEach(e => {
-    printRaw(`<div class="exp"><span class="dim">${escHtml(e.when)}</span><div><span class="bold">${escHtml(e.role)}</span> <span class="cyan">${escHtml(e.org)}</span><br>${escHtml(e.what)}</div></div>`);
+  DATA.locales[DATA.lang].experience.forEach(e => {
+    printRaw(`<div class="exp"><span class="dim">${escHtml(e.when)}</span><div><span class="bold">${escHtml(e.role)}</span>, ${escHtml(e.org)}<br><span class="dim">${escHtml(e.what)}</span></div></div>`);
   });
-  printRaw(`<span class="dim">${l.experienceFoot}</span> ${cmdButton('cv', 'cv')}`);
 });
 
 /* ─── projects ─── */
 
 /* One project, as the projects list renders it — also what a project's own
    command prints, so the two can never describe the same project differently.
-   `advertise` is what separates the two: only the list dresses the name as
-   runnable, because only the list prints the tip that explains the dress. A
-   marker anywhere else is a glyph with nothing behind it. */
-function printProjectBlock(p, { printRaw, escHtml }, { advertise = false } = {}) {
-  const name = escHtml(p.name);
-
-  if (!advertise) {
-    printRaw(`  <span class="green bold">${name}</span>`);
-  } else {
-    /* Green already meant "you can type this" everywhere else on the site, and a
-       project name now is one; the underline says so without a hover state. The
-       marker is warm rather than green — a green `*` hanging off a green bold
-       name is what an eye slides past — and carries the command too: the tip
-       sends the visitor hunting for the `*`, so on a tablet that is what they
-       will tap. */
-    const id = escHtml(p.id);
-    const marker = p.runnable ? runMarker(id) : '';
-    printRaw(`  ${cmdButton(id, name, 'green bold run-link')}${marker}`);
-  }
-  printRaw(`  <span class="dim">${escHtml(p.description)}</span>`);
-  if (p.solved) printRaw(`  ${msg('solved')} <span class="dim">${escHtml(p.solved)}</span>`);
-  printRaw(`  Stack: <span class="cyan">${p.stack.map(escHtml).join(' · ')}</span>`);
-  if (p.url) printRaw(`  URL:   ${urlLink(p.url)}`);
+   Only the list offers the demo: a project's own command is either that demo,
+   or has none to offer. */
+function printProjectBlock(p, { printRaw, escHtml }, { offerDemo = false } = {}) {
+  printRaw(`<span class="bold">${escHtml(p.name)}</span>  <span class="dim">${p.stack.map(escHtml).join(' · ')}</span>`);
+  printRaw(escHtml(p.description));
+  const links = [
+    offerDemo && p.runnable && cmdButton(escHtml(p.id), 'demo'),
+    p.url && urlLink(p.url, p.url.replace(/^https?:\/\//, '')),
+  ].filter(Boolean);
+  if (links.length) printRaw(links.join('  '), 'menu');
 }
 
 reg('projects', (ctx) => {
-  const { printRaw } = ctx;
-  printRaw(`<span class="cyan bold">${msg('projects')}</span>`);
-  printRaw(`<span class="dim">───────────────────────────────────────────────────────────</span>`);
-  DATA.projects.forEach(p => {
-    printProjectBlock(p, ctx, { advertise: true });
-    printRaw('');
+  DATA.projects.forEach((p, i) => {
+    if (i) ctx.printRaw('');
+    printProjectBlock(p, ctx, { offerDemo: true });
   });
-  printRaw(`<span class="dim">${DATA.locales[DATA.lang].projectsTip}</span>`);
-  printRaw(`<span class="dim">${msg('source')}</span> ${urlLink(DATA.links.source, 'GitHub')}`);
 });
 
 /* ─── skills ─── */
@@ -316,37 +262,14 @@ reg('uname', ({ args, printRaw }) => {
 
 /* ─── neofetch ─── */
 reg('neofetch', ({ printRaw }) => {
-  /* A wafer: rows of dies, as many as fit the circle at that height. */
-  const dies = [4, 8, 10, 10, 12, 12, 12, 12, 10, 10, 8, 4];
-  const art  = dies.map(n => ' '.repeat(12 - n) + '[]'.repeat(n));
+  const upSec = Math.floor((Date.now() - (window._bootTime || Date.now())) / 1000);
 
-  const started = Date.now() - (window._bootTime || Date.now());
-  const upSec   = Math.floor(started / 1000);
-  const upStr   = upSec < 60 ? `${upSec}s` : `${Math.floor(upSec/60)}m ${upSec%60}s`;
-
-  const info = [
-    ['', `<span class="green bold">Hermann Aust</span>`],
-    ['', ''],
-    ['OS',       'HermannOS 1.0 (Cloudflare Edge)'],
+  [
+    ['OS',        'HermannOS 1.0 (Cloudflare Edge)'],
     [msg('role'), DATA.locales[DATA.lang].neofetchRole],
-    ['Shell',    'zsh (portfolio edition)'],
-    ['Uptime',   upStr],
-  ];
-
-  let html = '<div class="neofetch-grid">';
-  html += '<div class="neofetch-art">';
-  art.forEach(l => { html += `${l}\n`; });
-  html += '</div>';
-
-  html += '<div class="neofetch-info">';
-  info.forEach(([key, val]) => {
-    if (!key && !val) { html += '<span></span>'; return; }
-    if (!key) { html += `<span>${val}</span>`; return; }
-    html += `<span><span class="key">${key}</span><span class="sep"> : </span><span class="value">${val}</span></span>`;
-  });
-  html += '</div></div>';
-
-  printRaw(html);
+    ['Shell',     'zsh (portfolio edition)'],
+    ['Uptime',    upSec < 60 ? `${upSec}s` : `${Math.floor(upSec / 60)}m ${upSec % 60}s`],
+  ].forEach(([key, val]) => printRaw(`<span class="dim">${key.padEnd(8)}</span>${val}`));
 });
 
 /* ─── lang ─── */
@@ -559,7 +482,7 @@ function initMobileCard() {
   if (!projects) return;
 
   const rows = DATA.projects.filter(p => p.cardLine);
-  projects.innerHTML = rows.length === 0 ? '' : `<div class="mc-label">$ <span class="mc-cmd">projects</span></div>` + rows.map(p => {
+  projects.innerHTML = rows.length === 0 ? '' : `<div class="mc-label">% <span class="mc-cmd">projects</span></div>` + rows.map(p => {
     /* The whole row is the link, so the `›` is the only affordance it needs —
        and it is drawn only when there is somewhere to go. A card line without a
        URL is an authoring mistake rather than a second gate: say so, and still

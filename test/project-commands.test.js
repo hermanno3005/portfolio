@@ -33,8 +33,8 @@ describe('a project name typed as a command', () => {
 
     expect(text).toContain('Quiet');
     expect(text).toContain('a project with no demo');
-    expect(text).toContain('Stack: HTML · CSS');
-    expect(text).toContain('https://example.com/quiet');
+    expect(text).toContain('Quiet  HTML · CSS');
+    expect(text).toContain('example.com/quiet');
   });
 
   it('gives the URL the same clickable markup the projects list gives it', () => {
@@ -57,7 +57,7 @@ describe('a project name typed as a command', () => {
     term.run('pacelab');
 
     expect(term.document.querySelector('#output .demo-frame')).not.toBeNull();
-    expect(term.text()).not.toContain('Stack: Python · SQLite · Docker');
+    expect(term.text()).not.toContain('PaceLab  Python · SQLite · Docker');
   });
 
   it('says nothing about runnability for a project that does not claim it', () => {
@@ -120,8 +120,8 @@ describe('a project that claims to run and cannot', () => {
 
     expect(text).toContain('Ghost');
     expect(text).toContain('marked runnable, with no demo registered');
-    expect(text).toContain('Stack: Regret');
-    expect(text).toContain('https://example.com/ghost');
+    expect(text).toContain('Ghost  Regret');
+    expect(text).toContain('example.com/ghost');
   });
 
   it('warns, naming the offending id', () => {
@@ -180,7 +180,7 @@ describe('a project id that collides with a command name', () => {
     colliding.run('help');
     const text = colliding.text();
 
-    expect(text).toContain('Available commands');
+    expect(text).toContain('whoami  experience');
     expect(text).not.toContain('Help Project');
   });
 
@@ -265,6 +265,6 @@ describe('registration across a language switch', () => {
     term.run('clear');
     term.run('help');
 
-    expect(term.text()).toContain('Available commands');
+    expect(term.text()).toContain('whoami  experience');
   });
 });

@@ -5,6 +5,12 @@ const DATA = {
   hostname: 'portfolio',
   lang: 'en',
 
+  /* The commands a visitor is offered, on the first screen and by `help`. Names
+     only: each one says what it does. `help` leaves out the plain shell
+     commands, which all still run. */
+  menu: ['experience', 'projects', 'cv', 'contact', 'help'],
+  help: ['whoami', 'experience', 'projects', 'skills', 'cv', 'contact', 'open', 'ls', 'lang'],
+
   /* ── Locales ── */
   locales: {
     en: {
@@ -15,24 +21,16 @@ Dipl.-Ing. in Mechanical Engineering — Automotive Engineering, TU Dresden.
 From January 2027 at ESMC, the European Semiconductor Manufacturing Company in Dresden, starting with a one-year traineeship at TSMC in Taiwan.
 Before that: vehicle integration at Bertrandt, and Python tooling for CAN bus and vehicle sensor data at FSD Fahrzeugsystemdaten.`,
 
-      skills: `Languages & Tools
-─────────────────────────────────────────────────────
-  Languages     Python
-  Data          Data analysis · Signal processing
-  Dev Workflows Git · Docker · CI/CD
-  Embedded      CAN / LIN / FlexRay · Vector Tools
-  OEM-Tools     E-SYS · EDIABAS · SWL · INPA · SWHRL · ZEDIS
-  Also used     AWS · Linux · ROS · Selenium
+      skills: `Languages     Python
+Data          Data analysis · Signal processing
+Dev Workflows Git · Docker · CI/CD
+Embedded      CAN / LIN / FlexRay · Vector Tools
+OEM-Tools     E-SYS · EDIABAS · SWL · INPA · SWHRL · ZEDIS
+Also used     AWS · Linux · ROS · Selenium`,
 
-─────────────────────────────────────────────────────`,
-
-      contact: `Contact & Links
-─────────────────────────────────────────────────────
-
-  GitHub     https://github.com/hermanno3005
-  Email      hermannaust00@gmail.com
-  LinkedIn   https://www.linkedin.com/in/hermann-aust/
-`,
+      contact: `GitHub     https://github.com/hermanno3005
+Email      hermannaust00@gmail.com
+LinkedIn   https://www.linkedin.com/in/hermann-aust/`,
 
       projectDescriptions: [
         'Python pipeline that strips weather and terrain out of my running data to show the fitness trend underneath - built on the intervals.icu and Open-Meteo APIs.',
@@ -49,13 +47,6 @@ Before that: vehicle integration at Bertrandt, and Python tooling for CAN bus an
         'running pace minus hills and heat',
         'what to load, from every past lift',
       ],
-      /* Printed under the projects list — the only place the site advertises that
-         projects run. Markup, like `help` above: the `*` must be warm to be found.
-         Stated as a general rule; naming a project would over-promise. Flush left
-         and inside 59 characters, deliberately: that is where the list's horizontal
-         rule starts and ends, and the German line fills it exactly. */
-      projectsTip: `Tip:  cat projects/&lt;name&gt;.md · run <span class="heat">*</span> projects by name`,
-
       /* Runner chrome — printed by the foreground-process runner, not by any
          demo, so that no demo has to re-implement (or forget) it. `{cmd}` is
          filled in with the command the visitor typed. */
@@ -63,34 +54,8 @@ Before that: vehicle integration at Bertrandt, and Python tooling for CAN bus an
       demoTooNarrow: 'terminal too narrow for the animation — widen the window and run {cmd} again',
 
       neofetchRole: 'Intelligent Manufacturing Engineer (from 01/2027)',
-      welcome: 'Hey, nice to meet you.',
       introLine: 'ESMC in Dresden, starting with a one-year traineeship at TSMC in Taiwan.',
       cardBio: 'Joining ESMC in Dresden in January 2027, starting with a one-year traineeship at TSMC in Taiwan.',
-      helpHint: "Click a command or type it. 'help' lists the rest.",
-
-      /* Menu rows: the command, what it does, and - only where a click should
-         run something other than the bare name - the command to run. */
-      introRows: [
-        ['experience', 'Where I have worked and studied'],
-        ['projects',   'What I build, with live demos'],
-        ['cv',         'Download my CV in English or German'],
-        ['contact',    'LinkedIn, GitHub and email'],
-      ],
-      helpTitle: 'Available commands',
-      helpRows: [
-        ['whoami',     'About me'],
-        ['experience', 'Where I have worked and studied'],
-        ['projects',   'What I build, with live demos'],
-        ['skills',     'What I work with'],
-        ['cv',         'Download my CV in English or German'],
-        ['contact',    'LinkedIn, GitHub and email'],
-        ['open',       'Open a link  (open github / open linkedin)'],
-        ['ls',         'Browse the files behind this page'],
-        ['lang',       'Auf Deutsch umschalten  (lang de)', 'lang de'],
-      ],
-      helpFoot: 'Use <span class="cyan">Tab</span> to autocomplete · <span class="cyan">↑ ↓</span> to navigate history',
-
-      experienceTitle: 'Experience',
       experience: [
         { when: 'from 01/2027', role: 'Intelligent Manufacturing Engineer', org: 'ESMC, Dresden',
           what: 'Starting with a one-year traineeship at TSMC in Taiwan.' },
@@ -103,7 +68,6 @@ Before that: vehicle integration at Bertrandt, and Python tooling for CAN bus an
         { when: '10/2019 - 05/2025', role: 'Dipl.-Ing. Mechanical Engineering', org: 'TU Dresden',
           what: 'Specialised in automotive engineering.' },
       ],
-      experienceFoot: 'The full list is in my',
 
       /* Everything the shell says back. `{x}` is filled in, already escaped. */
       msg: {
@@ -117,15 +81,12 @@ Before that: vehicle integration at Bertrandt, and Python tooling for CAN bus an
         binary:     'Binary file — ',
         toRun:      'to run it.',
         toDownload: 'to download (English or German).',
-        chooseCv:   'Choose a version to download:',
         downloading:'Downloading {x}…',
         opening:    'Opening {x} in a new tab…',
         openMail:   'Opening your mail client…',
         openWhat:   'What should I open?',
         openUnknown:"open: unknown target '{x}'",
-        projects:   'Projects',
         solved:     'Solved:',
-        source:     'Source of this site:',
         langNow:    'Current language: {x}',
         langUnknown:"lang: unknown language '{x}'",
         langSame:   'Language is already English.',
@@ -144,24 +105,16 @@ Diplom-Ingenieur Maschinenbau — Vertiefung Fahrzeugtechnik, TU Dresden.
 Ab Januar 2027 bei ESMC, der European Semiconductor Manufacturing Company in Dresden, zum Einstieg mit einem einjährigen Traineeship bei TSMC in Taiwan.
 Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fahrzeugsensordaten bei FSD Fahrzeugsystemdaten.`,
 
-      skills: `Sprachen & Werkzeuge
-─────────────────────────────────────────────────────
-  Sprachen      Python
-  Daten         Datenanalyse · Signalverarbeitung
-  Dev-Workflows Git · Docker · CI/CD
-  Embedded      CAN / LIN / FlexRay · Vector-Tools
-  OEM-Tools     E-SYS · EDIABAS · SWL · INPA · SWHRL · ZEDIS
-  Außerdem      AWS · Linux · ROS · Selenium
+      skills: `Sprachen      Python
+Daten         Datenanalyse · Signalverarbeitung
+Dev-Workflows Git · Docker · CI/CD
+Embedded      CAN / LIN / FlexRay · Vector-Tools
+OEM-Tools     E-SYS · EDIABAS · SWL · INPA · SWHRL · ZEDIS
+Außerdem      AWS · Linux · ROS · Selenium`,
 
-─────────────────────────────────────────────────────`,
-
-      contact: `Kontakt & Links
-─────────────────────────────────────────────────────
-
-  GitHub     https://github.com/hermanno3005
-  E-Mail     hermannaust00@gmail.com
-  LinkedIn   https://www.linkedin.com/in/hermann-aust/
-`,
+      contact: `GitHub     https://github.com/hermanno3005
+E-Mail     hermannaust00@gmail.com
+LinkedIn   https://www.linkedin.com/in/hermann-aust/`,
 
       projectDescriptions: [
         'Python-Pipeline, die Wetter und Topografie aus meinen Laufdaten herausrechnet und den Fitness-Trend darunter sichtbar macht - auf Basis der APIs von intervals.icu und Open-Meteo.',
@@ -177,39 +130,12 @@ Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fa
       ],
 
       /* See the English note above. */
-      projectsTip: `Tipp: cat projects/&lt;name&gt;.md · <span class="heat">*</span> Projekte per Namen starten`,
-
-      /* See the English note above. */
       demoSkipHint:  'esc zum Überspringen',
       demoTooNarrow: 'Terminal zu schmal für die Animation — Fenster verbreitern und {cmd} erneut ausführen',
 
       neofetchRole: 'Intelligent Manufacturing Engineer (ab 01/2027)',
-      welcome: 'Hey, schön dich kennenzulernen.',
       introLine: 'ESMC in Dresden, zum Einstieg mit einem einjährigen Traineeship bei TSMC in Taiwan.',
       cardBio: 'Ab Januar 2027 bei ESMC in Dresden, zum Einstieg mit einem einjährigen Traineeship bei TSMC in Taiwan.',
-      helpHint: "Klick einen Befehl an oder tippe ihn. 'help' zeigt den Rest.",
-
-      introRows: [
-        ['experience', 'Wo ich gearbeitet und studiert habe'],
-        ['projects',   'Was ich baue, mit Live-Demos'],
-        ['cv',         'Lebenslauf auf Deutsch oder Englisch laden'],
-        ['contact',    'LinkedIn, GitHub und E-Mail'],
-      ],
-      helpTitle: 'Verfügbare Befehle',
-      helpRows: [
-        ['whoami',     'Über mich'],
-        ['experience', 'Wo ich gearbeitet und studiert habe'],
-        ['projects',   'Was ich baue, mit Live-Demos'],
-        ['skills',     'Womit ich arbeite'],
-        ['cv',         'Lebenslauf auf Deutsch oder Englisch laden'],
-        ['contact',    'LinkedIn, GitHub und E-Mail'],
-        ['open',       'Link öffnen  (open github / open linkedin)'],
-        ['ls',         'Die Dateien hinter dieser Seite durchsehen'],
-        ['lang',       'Switch to English  (lang en)', 'lang en'],
-      ],
-      helpFoot: '<span class="cyan">Tab</span> zur Autovervollständigung · <span class="cyan">↑ ↓</span> für Befehlsverlauf',
-
-      experienceTitle: 'Erfahrung',
       experience: [
         { when: 'ab 01/2027', role: 'Intelligent Manufacturing Engineer', org: 'ESMC, Dresden',
           what: 'Zum Einstieg einjähriges Traineeship bei TSMC in Taiwan.' },
@@ -222,7 +148,6 @@ Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fa
         { when: '10/2019 - 05/2025', role: 'Dipl.-Ing. Maschinenbau', org: 'TU Dresden',
           what: 'Vertiefung Fahrzeugtechnik.' },
       ],
-      experienceFoot: 'Die ganze Liste steht im',
 
       msg: {
         notFound:   'Befehl nicht gefunden: {x}',
@@ -235,15 +160,12 @@ Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fa
         binary:     'Binärdatei — ',
         toRun:      'startet sie.',
         toDownload: 'lädt ihn herunter (Deutsch oder Englisch).',
-        chooseCv:   'Wähle eine Version zum Herunterladen:',
         downloading:'{x} wird heruntergeladen…',
         opening:    '{x} wird in einem neuen Tab geöffnet…',
         openMail:   'Dein E-Mail-Programm wird geöffnet…',
         openWhat:   'Was soll ich öffnen?',
         openUnknown:"open: unbekanntes Ziel '{x}'",
-        projects:   'Projekte',
         solved:     'Gelöst:',
-        source:     'Quellcode dieser Seite:',
         langNow:    'Aktuelle Sprache: {x}',
         langUnknown:"lang: unbekannte Sprache '{x}'",
         langSame:   'Sprache ist bereits Deutsch.',
@@ -280,7 +202,6 @@ Davor: Fahrzeugintegration bei Bertrandt und Python-Tooling für CAN-Bus- und Fa
     github:   'https://github.com/hermanno3005',
     linkedin: 'https://www.linkedin.com/in/hermann-aust/',
     email:    'hermannaust00@gmail.com',
-    source:   'https://github.com/hermanno3005/portfolio',
   },
 
   /* Derived from active locale — do not edit directly */

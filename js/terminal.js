@@ -9,6 +9,7 @@ const Term = (() => {
   const cmdInput      = document.getElementById('cmd-input');
   const cursorEl      = document.getElementById('cursor');
   const termEl        = document.getElementById('terminal');
+  const titleEl       = document.getElementById('window-title');
 
   let cwd         = '/home/hermann';
   let history     = [];
@@ -21,13 +22,18 @@ const Term = (() => {
   let running = null;
 
   /* ── Prompt string ── */
+  /* zsh's own on a Mac, uncoloured: the last part of the path, then `%`. */
   function promptStr() {
-    const display = cwd.replace('/home/hermann', '~');
-    return `<span class="green">${DATA.user}@${DATA.hostname}</span><span class="dim">:</span><span class="cyan">${display}</span><span class="dim">$</span> `;
+    return `${DATA.user}@${DATA.hostname} ${dirName()} % `;
+  }
+
+  function dirName() {
+    return cwd === '/home/hermann' ? '~' : cwd.split('/').pop() || '/';
   }
 
   function refreshPrompt() {
-    promptDisplay.innerHTML = promptStr();
+    promptDisplay.textContent = promptStr();
+    titleEl.textContent = dirName();   /* the title follows the directory, too */
   }
 
   /* ── Output helpers ── */
@@ -125,7 +131,7 @@ const Term = (() => {
   function echoCommand(raw) {
     const div = document.createElement('div');
     div.className = 'output-line prompt-echo';
-    div.innerHTML = promptStr() + `<span>${escHtml(raw)}</span>`;
+    div.innerHTML = `<span>${promptStr()}</span><span>${escHtml(raw)}</span>`;
     outputEl.appendChild(div);
   }
 
@@ -542,7 +548,7 @@ const Term = (() => {
   function boot() {
     printRaw(`Last login: ${new Date().toDateString()} on ttys001`, 'dim');
     printRaw('');
-    printIntro({ greet: true });
+    printIntro();
     printRaw('');
 
     refreshPrompt();

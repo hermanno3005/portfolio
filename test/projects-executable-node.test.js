@@ -97,7 +97,7 @@ describe('cat projects/pacelab', () => {
 
     term.click(link);
 
-    expect(term.lines().some(l => l.includes('$ pacelab'))).toBe(true);
+    expect(term.lines().some(l => l.includes('% pacelab'))).toBe(true);
   });
 
   it('leaves the cv line — which goes somewhere, not runs — cyan', () => {
@@ -120,7 +120,7 @@ describe('cd projects/pacelab', () => {
     term.run('cd projects/pacelab');
 
     expect(term.lines().at(-1)).toBe('cd: not a directory: projects/pacelab');
-    expect(term.prompt()).toContain('~$');
+    expect(term.prompt()).toContain('~ %');
   });
 });
 

@@ -85,7 +85,7 @@ describe('while a demo holds the terminal', () => {
     expect(term.frame()).not.toBeNull();
 
     const lines = term.lines();
-    const echo = lines.findIndex(l => l.includes('$ pacelab'));
+    const echo = lines.findIndex(l => l.includes('% pacelab'));
     const hint = lines.findIndex(l => l.includes('press esc to skip'));
     expect(echo).toBeGreaterThanOrEqual(0);
     expect(hint).toBe(echo + 1);
@@ -150,7 +150,7 @@ describe('finishing normally', () => {
     expect(term.busy()).toBe(false);
     expect(term.frame().textContent).toBe('landing frame');
     expect(term.lines().length).toBe(scrollbackBefore);
-    expect(term.prompt()).toContain('~$');
+    expect(term.prompt()).toContain('~ %');
   });
 });
 
@@ -190,7 +190,7 @@ describe('Ctrl+C', () => {
     expect(term.frame().textContent).toBe('mid-flight');
     expect(term.lines().at(-1)).toBe('^C');
     expect(term.busy()).toBe(false);
-    expect(term.prompt()).toContain('~$');
+    expect(term.prompt()).toContain('~ %');
   });
 
   it('does not skip while text is selected — that Ctrl+C is a copy', async () => {
@@ -719,7 +719,7 @@ describe('after any exit path', () => {
     expect(term.inputValue()).toBe('pacelab');
 
     await term.run('help');
-    expect(term.text()).toContain('Available commands');
+    expect(term.text()).toContain('whoami  experience');
   });
 });
 
@@ -754,7 +754,7 @@ describe('the commands that were here first', () => {
     expect(term.text()).toContain('Hermann Aust');
 
     term.run('cd projects');
-    expect(term.prompt()).toContain('~/projects$');
+    expect(term.prompt()).toContain('projects %');
 
     term.run('clear');
     expect(term.lines()).toEqual([]);
