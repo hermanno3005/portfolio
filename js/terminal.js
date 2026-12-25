@@ -10,6 +10,7 @@ const Term = (() => {
   const cursorEl      = document.getElementById('cursor');
   const termEl        = document.getElementById('terminal');
   const titleEl       = document.getElementById('window-title');
+  const offersEl      = document.getElementById('offers');
 
   let cwd         = '/home/hermann';
   let history     = [];
@@ -86,45 +87,46 @@ const Term = (() => {
     return DATA.fs[p] || null;
   }
 
-  /* ── Tab completion ── */
+  /* ── Tab completion ──
+     Completes the last word of `value` and returns the new line. What fits
+     there is the command's own business: see TAKES in commands.js. Several
+     candidates are filled in as far as they agree and listed below the prompt. */
   function tabComplete(value) {
-    const tokens = value.split(' ');
-    const last   = tokens[tokens.length - 1];
+    const [, head, last] = value.match(/^(.*\s|)(\S*)$/s);
+    const before = head.trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+    const takes  = before ? (Object.hasOwn(TAKES, before) ? TAKES[before] : []) : Object.keys(COMMANDS);
 
-    if (tokens.length === 1) {
-      /* Complete command names */
-      const cmds = Object.keys(COMMANDS);
-      const matches = cmds.filter(c => c.startsWith(last));
-      if (matches.length === 1) {
-        return matches[0] + ' ';
-      } else if (matches.length > 1) {
-        printRaw('');
-        printRaw(matches.map(m => `<span class="cyan">${escHtml(m)}</span>`).join('  '));
-        return value;
-      }
-    } else {
-      /* Complete filesystem paths */
-      const dir  = last.includes('/') ? resolvePath(last.slice(0, last.lastIndexOf('/') + 1)) : cwd;
-      const stem = last.includes('/') ? last.slice(last.lastIndexOf('/') + 1) : last;
-      const node = fsNode(dir);
-      if (node && node.type === 'dir') {
-        const matches = node.children.filter(c => c.startsWith(stem));
-        if (matches.length === 1) {
-          const completed = (last.includes('/') ? last.slice(0, last.lastIndexOf('/') + 1) : '') + matches[0];
-          tokens[tokens.length - 1] = completed;
-          return tokens.join(' ');
-        } else if (matches.length > 1) {
-          printRaw('');
-          printRaw(matches.map(m => {
-            const childPath = dir + '/' + m;
-            const isDir = fsNode(childPath) && fsNode(childPath).type === 'dir';
-            return `<span class="${isDir ? 'cyan' : 'fg'}">${escHtml(m)}</span>`;
-          }).join('  '));
-          return value;
-        }
-      }
-    }
-    return value;
+    const isPath = typeof takes === 'string';
+    const path   = isPath ? last.slice(0, last.lastIndexOf('/') + 1) : '';
+    const stem   = isPath ? last.slice(path.length) : last.toLowerCase();
+    const found  = (isPath ? pathWords(path, stem, takes) : takes).filter(w => w.startsWith(stem));
+
+    offer(found.length > 1 ? found : []);
+    if (found.length === 0) return value;
+    /* A directory is not finished: the next Tab goes on inside it. */
+    if (found.length === 1) return head + path + found[0].replace(/\*$/, '') + (found[0].endsWith('/') ? '' : ' ');
+
+    let shared = found[0];
+    while (!found.every(w => w.startsWith(shared))) shared = shared.slice(0, -1);
+    return head + path + shared;
+  }
+
+  /* What is inside `path`, marked the way `ls` marks it. */
+  function pathWords(path, stem, takes) {
+    if (stem === '..' || (stem === '~' && !path)) return [stem + '/'];
+    const dir = path ? resolvePath(path) : cwd;
+    return (fsNode(dir)?.children ?? []).flatMap(name => {
+      const node = fsNode(resolvePath(`${dir}/${name}`));
+      if (node.type === 'dir') return name + '/';
+      return takes === 'dirs' ? [] : name + (node.exec ? '*' : '');
+    });
+  }
+
+  /* The candidates sit under the prompt, as zsh puts them, and are gone with
+     the next key: they never become part of the scrollback. */
+  function offer(words) {
+    offersEl.textContent = words.join('  ');
+    if (words.length) scrollBottom();
   }
 
   /* ── Echo a command back into output ── */
@@ -147,6 +149,7 @@ const Term = (() => {
        a shell that answers while it is busy is worse than one that ignores you. */
     if (running) return;
 
+    offer([]);
     const trimmed = raw.trim();
     echoCommand(raw);
 
@@ -481,11 +484,17 @@ const Term = (() => {
     /* Shift+Tab is the way out of the input, up to the links above it. */
     if (e.key === 'Tab' && !e.shiftKey) {
       e.preventDefault();
-      const completed = tabComplete(cmdInput.value);
-      cmdInput.value = completed;
+      /* Up to the caret, as a shell does; what follows it stays. */
+      const pos  = cmdInput.selectionStart ?? cmdInput.value.length;
+      const line = tabComplete(cmdInput.value.slice(0, pos));
+      cmdInput.value = line + cmdInput.value.slice(pos);
+      cmdInput.setSelectionRange(line.length, line.length);
       updateMirror();
       return;
     }
+
+    /* A modifier alone is not an answer to what Tab offered. */
+    if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) offer([]);
 
     if (e.key === 'ArrowUp') {
       e.preventDefault();
@@ -538,6 +547,7 @@ const Term = (() => {
   }
 
   function onInput() {
+    offer([]);   /* pasted text has no key of its own */
     updateMirror();
   }
 

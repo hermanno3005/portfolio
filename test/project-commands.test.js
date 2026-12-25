@@ -140,11 +140,8 @@ describe('tab completion', () => {
 
   it('offers project ids alongside built-in commands', () => {
     term.complete('p');
-    const text = term.text();
 
-    expect(text).toContain('pacelab');
-    expect(text).toContain('projects');
-    expect(text).toContain('pwd');
+    expect(term.offers()).toEqual(['pwd', 'projects', 'pacelab']);
   });
 });
 
@@ -254,9 +251,8 @@ describe('registration across a language switch', () => {
 
     term.run('clear');
     term.complete('p');
-    const offered = term.text().split(/\s+/).filter(w => w === 'pacelab');
 
-    expect(offered).toHaveLength(1);
+    expect(term.offers().filter(w => w === 'pacelab')).toHaveLength(1);
   });
 
   it('leaves the built-in commands alone', () => {

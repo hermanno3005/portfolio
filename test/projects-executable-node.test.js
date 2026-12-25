@@ -129,12 +129,11 @@ describe('tab completion inside projects/', () => {
     term.run('clear');
     term.complete('cat projects/pace');
 
-    const offered = term.lines().find(l => l.includes('pacelab'));
-    expect(offered.split(/\s+/).filter(Boolean)).toEqual(['pacelab', 'pacelab.md']);
+    expect(term.offers()).toEqual(['pacelab*', 'pacelab.md']);
   });
 
   it('completes outright once the visitor is past the ambiguity', () => {
-    expect(term.complete('cat projects/pacelab.')).toBe('cat projects/pacelab.md');
+    expect(term.complete('cat projects/pacelab.')).toBe('cat projects/pacelab.md ');
   });
 });
 

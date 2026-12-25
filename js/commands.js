@@ -4,6 +4,19 @@ const COMMANDS = {};
 
 function reg(name, fn) { COMMANDS[name] = fn; }
 
+/* What Tab completes after each command: a list of words, or 'files' / 'dirs'.
+   A command that is not here takes nothing, so Tab offers nothing. */
+const TAKES = {
+  lang:      ['en', 'de'],
+  cv:        ['en', 'de'],
+  open:      ['github', 'linkedin', 'email', 'cv'],
+  'open cv': ['en', 'de'],
+  uname:     ['-a'],
+  ls:        'files',
+  cat:       'files',
+  cd:        'dirs',
+};
+
 /* ── Shared pieces ── */
 
 /* A line of the shell's own voice, in the active language. Values are escaped
@@ -76,9 +89,8 @@ reg('ls', ({ args, cwd, printRaw, resolvePath, fsNode, escHtml }) => {
   }
 
   const items = node.children.map(name => {
-    const childPath = target + '/' + name;
-    const child     = fsNode(childPath);
-    const isDir     = child && child.type === 'dir';
+    const child  = fsNode(resolvePath(`${target}/${name}`));
+    const isDir  = child && child.type === 'dir';
     const marker = child && child.exec ? '<span class="heat">*</span>' : '';   /* as `ls -F` marks it */
     return `<span class="${isDir ? 'cyan bold' : 'fg'}">${escHtml(name)}${isDir ? '/' : ''}</span>${marker}`;
   });

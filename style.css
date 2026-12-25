@@ -357,6 +357,9 @@ html { background: var(--page); overflow: hidden; }
 #terminal.term-busy #output      { pointer-events: none; }
 #terminal.term-busy .demo-frame  { pointer-events: auto; cursor: pointer; }
 
+/* No height while Tab has nothing to offer. */
+#offers { white-space: pre-wrap; }
+
 /* ── Sudo prompt ── */
 #sudo-prompt {
   display: flex;

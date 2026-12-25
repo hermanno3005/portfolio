@@ -237,6 +237,11 @@ export async function mountTerminal({ projects, reducedMotion = false, scripts =
       return Term.tabComplete(value);
     },
 
+    /** What the last Tab offered below the prompt, as a list. */
+    offers() {
+      return window.document.getElementById('offers').textContent.split(/\s+/).filter(Boolean);
+    },
+
     /**
      * Every locale, for the strings a test cannot reach through the terminal —
      * the ones the first screen prints.
