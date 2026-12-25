@@ -34,11 +34,10 @@ afterEach(() => {
 /** The project rows, as a visitor taps them. */
 const rows = t => [...t.card().querySelectorAll('.mc-proj')];
 
-/** One row's parts: the name, the stack and the card line. */
+/** One row's parts: the name and the stack. */
 const parts = row => ({
   name:  row.querySelector('.mc-proj-name').textContent,
   stack: row.querySelector('.mc-proj-stack').textContent,
-  line:  row.querySelector('.mc-proj-line').textContent,
 });
 
 describe('which projects get a row', () => {
@@ -53,15 +52,13 @@ describe('which projects get a row', () => {
       .not.toContain('https://github.com/hermanno3005/portfolio');
   });
 
-  /* The whole point of the field: putting a project in front of a recruiter is
-     a copy decision, not a side effect of it happening to have a demo today.
-     Proven by making the two flags disagree, which is the only way to tell
-     `cardLine` from `runnable` while the real list has them agreeing. */
-  it('gates on cardLine rather than runnable', async () => {
+  /* The row exists to be tapped through to GitHub, so the url is what earns
+     it - not having a demo, which a phone could never play anyway. */
+  it('gates on the url rather than runnable', async () => {
     const t = await mountTerminal({
       projects: [
-        { id: 'runs', name: 'Runs', description: 'x', stack: ['C'], url: 'https://example.com/runs', runnable: true },
-        { id: 'quiet', name: 'Quiet', description: 'y', cardLine: 'a line of its own', stack: ['C'], url: 'https://example.com/quiet' },
+        { id: 'runs', name: 'Runs', description: 'x', stack: ['C'], runnable: true },
+        { id: 'quiet', name: 'Quiet', description: 'y', stack: ['C'], url: 'https://example.com/quiet' },
       ],
     });
     try {
@@ -71,26 +68,9 @@ describe('which projects get a row', () => {
     }
   });
 
-  /* `cardLine` is the only gate, so a project carrying one always gets a row.
-     Missing the URL is an authoring mistake, and the row says so by having
-     nothing to tap rather than by disappearing. */
-  it('still draws a row for a card line with no url, minus the affordance', async () => {
+  it('draws no section at all when no project has a url', async () => {
     const t = await mountTerminal({
-      projects: [{ id: 'quiet', name: 'Quiet', description: 'y', cardLine: 'a line of its own', stack: ['C'] }],
-    });
-    try {
-      expect(rows(t)).toHaveLength(1);
-      expect(rows(t)[0].getAttribute('href')).toBeNull();
-      expect(rows(t)[0].querySelector('.mc-proj-chev')).toBeNull();
-      expect(t.warnings().join(' ')).toContain('cardLine but no url');
-    } finally {
-      t.cleanup();
-    }
-  });
-
-  it('draws no section at all when nothing carries a card line', async () => {
-    const t = await mountTerminal({
-      projects: [{ id: 'runs', name: 'Runs', description: 'x', stack: ['C'], url: 'https://example.com/runs', runnable: true }],
+      projects: [{ id: 'runs', name: 'Runs', description: 'x', stack: ['C'], runnable: true }],
     });
     try {
       expect(rows(t)).toHaveLength(0);
@@ -124,12 +104,11 @@ describe('a row', () => {
     row = rows(term)[1];   /* Chalk */
   });
 
-  it('reads name, stack and one short line', () => {
-    expect(parts(row)).toEqual({
-      name: 'Chalk',
-      stack: 'iOS',
-      line: 'what to load, from every past lift',
-    });
+  /* The whole text, so an explanation creeping back in fails here: what a
+     project does is for GitHub to say. */
+  it('reads name and stack, and explains nothing', () => {
+    expect(parts(row)).toEqual({ name: 'Chalk', stack: 'iOS' });
+    expect(row.textContent.replace(/\s+/g, ' ').trim()).toBe('Chalk iOS ›');
   });
 
   it('joins a multi-part stack the way the terminal does', () => {
@@ -161,14 +140,14 @@ describe('the card follows the language', () => {
     const button = term.document.getElementById('mc-lang');
     const shown = () => [
       term.document.getElementById('mc-role').textContent,
-      parts(rows(term)[1]).line,
+      term.document.getElementById('mc-bio').textContent,
       button.textContent,
     ].join(' | ');
     const english = shown();
 
     term.window.eval("switchLang('de')");
     expect(shown()).toContain('(ab');
-    expect(shown()).toContain('was an die Stange kommt');
+    expect(shown()).toContain('zum Einstieg');
     expect(button.textContent).toBe('EN');
 
     term.window.eval("switchLang('en')");
@@ -190,33 +169,21 @@ describe('the contact block', () => {
 
 describe('the colours', () => {
   /* jsdom loads no stylesheet, so the rendered row has no colour to read. The
-     claim is still testable at its source: these four rules are where #13's
-     "name green, stack cyan, line dim" lives, and the failure worth catching is
+     claim is still testable at its source: these three rules are where #13's
+     "name green, stack cyan" lives, and the failure worth catching is
      someone recolouring a row into the card's button idiom. */
   const styles = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
 
   const colourOf = selector => styles.match(new RegExp(`\\${selector}\\s*{[^}]*color:\\s*([^;]+);`))?.[1].trim();
 
-  it('paints the name green, the stack cyan, and the line and chevron dim', () => {
+  it('paints the name green, the stack cyan, and the chevron dim', () => {
     expect(colourOf('.mc-proj-name')).toBe('var(--green)');
     expect(colourOf('.mc-proj-stack')).toBe('var(--cyan)');
-    expect(colourOf('.mc-proj-line')).toBe('var(--dim)');
     expect(colourOf('.mc-proj-chev')).toBe('var(--dim)');
   });
 });
 
 describe('the copy', () => {
-  const cardLines = t => Object.values(t.locales()).flatMap(l => l.cardLines);
-
-  /* At 375px a row holds 38 characters at 12.5px. The failure this exists to
-     catch is a longer line, which wraps and turns a scannable row into a
-     paragraph. */
-  it('keeps every card line short enough for one line on a phone', () => {
-    for (const line of cardLines(term)) {
-      expect(line.length).toBeLessThanOrEqual(38);
-    }
-  });
-
   /* `js/data.js` uses plain hyphens throughout, so its strings render the same
      in a terminal, in a card and in a CV. Scoped to the rows: the two CV
      buttons are hand-written markup in `index.html` and have carried their
@@ -224,9 +191,6 @@ describe('the copy', () => {
   it('has no em-dash in anything the rows print', () => {
     for (const row of rows(term)) {
       expect(row.textContent).not.toContain('—');
-    }
-    for (const line of cardLines(term)) {
-      expect(line).not.toContain('—');
     }
   });
 });
