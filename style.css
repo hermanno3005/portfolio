@@ -96,7 +96,8 @@ html { background: var(--page); overflow: hidden; }
     0 24px 60px -10px rgb(0 0 0 / .6);
   animation: window-in .2s ease-out backwards;
 }
-@keyframes window-in { from { opacity: 0; transform: scale(.985); } }
+/* No fade: it would hold back text that is ready to be read. */
+@keyframes window-in { from { transform: scale(.985); } }
 
 /* Ghostty's transparent title bar: the terminal's own surface, no hairline. */
 #titlebar {
@@ -322,14 +323,12 @@ html { background: var(--page); overflow: hidden; }
   display: inline;
   color: var(--fg);
   box-shadow: inset 2px 0 var(--cursor);
-  animation: blink-cursor 1.2s step-end infinite;
   pointer-events: none;
 }
 
-@keyframes blink-cursor { 50%, 100% { box-shadow: none; } }
-
-/* Cursor solid while typing */
-#terminal.typing #cursor { animation: none; }
+/* Blinks by class, from blink() in terminal.js: a CSS animation of it restyled
+   the page at every frame the screen drew. Solid while typing. */
+#terminal:not(.typing) #cursor.off { box-shadow: none; }
 
 /* ── Demo frame ──
    The element a foreground process owns. Its height is reserved inline, from
@@ -537,6 +536,6 @@ html { background: var(--page); overflow: hidden; }
    Last in the file: these match the rules they switch off in specificity, so
    only the order decides. */
 @media (prefers-reduced-motion: reduce) {
-  #cursor, #window { animation: none; }
+  #window { animation: none; }
   .mc-btn, .mc-proj { transition: none; }
 }

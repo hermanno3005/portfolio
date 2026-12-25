@@ -343,6 +343,8 @@ const Term = (() => {
      Rejects with an `AbortError` when the visitor skips or interrupts — `run()`
      swallows exactly that, and prints anything else as an error line. */
   async function runDemo(demo, cmd) {
+    if (running) return;   /* two clicks can both have waited for the demos to load */
+
     const ctl   = new AbortController();
     const state = { ctl, interrupted: false };
     running = state;
@@ -554,6 +556,10 @@ const Term = (() => {
   /* ── Boot sequence ── */
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function blink() {
+    if (!REDUCED_MOTION) setInterval(() => cursorEl.classList.toggle('off'), 600);
+  }
+
   /* Nothing here waits: the prompt is live from the first frame. */
   function boot() {
     printRaw(`Last login: ${new Date().toDateString()} on ttys001`, 'dim');
@@ -584,6 +590,7 @@ const Term = (() => {
   function init() {
     wireInput();
     boot();
+    blink();
   }
 
   return { init, wireInput, printText, printRaw, clear, run, runDemo, tabComplete, escHtml, resolvePath, fsNode, setCwd, scrollBottom, get cwd() { return cwd; }, get _history() { return history; } };

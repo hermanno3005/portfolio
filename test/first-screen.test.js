@@ -191,8 +191,17 @@ it('switches motion off at the very end of the stylesheet', () => {
   const off = css.lastIndexOf('@media (prefers-reduced-motion: reduce)');
 
   expect(off).toBeGreaterThan(css.lastIndexOf('@keyframes'));
-  for (const name of ['#cursor', '#window']) {
-    expect(css.slice(off), name).toContain(name);
-    expect(css.slice(off).split('\n}')[1].trim(), 'nothing follows it').toBe('');
-  }
+  expect(css.slice(off)).toContain('#window');
+  expect(css.slice(off).split('\n}')[1].trim(), 'nothing follows it').toBe('');
+});
+
+it('blinks the cursor, unless motion is unwanted', async () => {
+  const still = await mountTerminal({ reducedMotion: true });
+  const off = t => t.document.getElementById('cursor').classList.contains('off');
+  for (const t of [term, still]) t.window.eval('Term.init()');
+
+  await new Promise(resolve => setTimeout(resolve, 700));
+  expect(off(term)).toBe(true);
+  expect(off(still)).toBe(false);
+  still.cleanup();
 });

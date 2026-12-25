@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hermann Aust · hermann@portfolio — zsh</title>
   <meta name="description" content="Hermann Aust — Intelligent Manufacturing Engineer at ESMC from January 2027. Mechanical engineer with a background in vehicle integration and Python tooling. Interactive terminal-style portfolio." />
-  <meta name="theme-color" content="#0a0b0e" />
+  <meta name="theme-color" content="#101010" />
 
   <!-- Open Graph (link previews on LinkedIn, Slack, etc.) -->
   <meta property="og:type" content="website" />
@@ -118,10 +118,13 @@
   <script src="js/data.js"></script>
   <script src="js/terminal.js"></script>
   <script src="js/commands.js"></script>
-  <!-- The demos block: the registry first — it owns regDemo and the shared
-       caption chrome, which each demo file calls as it is parsed. -->
-  <script src="js/demos/registry.js"></script>
-  <script src="js/demos/pacelab.js"></script>
-  <script src="js/demos/chalk.js"></script>
+  <!-- The demos block, inert in here until loadDemos() puts it on the page. The
+       registry first — it owns regDemo and the shared caption chrome, which each
+       demo file calls as it is parsed. -->
+  <template id="demo-scripts">
+    <script src="js/demos/registry.js"></script>
+    <script src="js/demos/pacelab.js"></script>
+    <script src="js/demos/chalk.js"></script>
+  </template>
 </body>
 </html>

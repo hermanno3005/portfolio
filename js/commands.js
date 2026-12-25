@@ -429,6 +429,24 @@ function runEasterEgg() {
 
 /* ─── Project names are commands ─── */
 
+/* The demos are the larger half of the code and nobody sees them first, so the
+   page holds their script tags in a template and this puts them to work: after
+   the first screen, or on demand. A phone showing the card never fetches them.
+   Resolves once they are in, or could not be loaded. */
+let demosLoading = null;
+function loadDemos() {
+  demosLoading ??= Promise.all(
+    [...document.getElementById('demo-scripts').content.querySelectorAll('script')].map(tag => {
+      const script = document.createElement('script');
+      script.async = false;   /* in order: the registry comes first */
+      script.src = tag.getAttribute('src');
+      const settled = new Promise(resolve => { script.onload = script.onerror = resolve; });
+      document.body.append(script);
+      return settled;
+    }));
+  return demosLoading;
+}
+
 /* Every project id becomes a command, so Tab completion — which completes over
    the registry's keys — offers project names next to the built-ins for free.
    This must stay below the last `reg()` above, or a project id matching a
@@ -446,18 +464,24 @@ DATA.projects.forEach(p => {
     return;
   }
 
-  reg(p.id, (ctx) => {
+  const run = (ctx) => {
     if (p.runnable) {
       /* Runnability is data, the demo is code, and they meet here — at run
          time, so the `js/demos/` group can load in any order relative to this
          file. */
-      const demo = DEMOS[p.id];
+      const demo = typeof DEMOS !== 'undefined' && DEMOS[p.id];
       if (demo) return Term.runDemo(demo, p.id);
       /* Claims to run something and can't — say so, and still show the visitor
          the project rather than nothing. */
       console.warn(`projects: '${p.id}' is marked runnable but has no demo registered — printing its info block instead`);
     }
     printProjectBlock(p, ctx);
+  };
+
+  /* Before the demos are in, a project waits for them. */
+  reg(p.id, (ctx) => {
+    if (p.runnable && (demosLoading || typeof DEMOS === 'undefined')) return loadDemos().then(() => run(ctx));
+    return run(ctx);
   });
 });
 
@@ -558,6 +582,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('mc-lang').addEventListener('click', (e) => switchLang(e.currentTarget.lang));
 
   Term.init();
+
+  if (!window.matchMedia('(max-width: 900px) and (pointer: coarse)').matches) {
+    window.addEventListener('load', loadDemos);
+  }
 
   /* ── Titlebar buttons ── */
   const win         = document.getElementById('window');
